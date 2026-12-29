@@ -17,7 +17,7 @@ BASE_URL = os.getenv('BASE_URL', 'http://localhost:8000')
 
 # SECURITY WARNING: keep the secret key used in production secret!
 # Generate one with: python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-local-dev-only-not-for-production')
+SECRET_KEY = os.getenv('SECRET_KEY') or 'django-insecure-local-dev-only-not-for-production'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
