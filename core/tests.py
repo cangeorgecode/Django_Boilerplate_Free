@@ -1,3 +1,160 @@
-from django.test import TestCase
+from django.contrib.auth.models import User
+from django.core.cache import cache
+from django.core.exceptions import ImproperlyConfigured
+from django.test import Client, TestCase, override_settings
+from django.urls import reverse
 
-# Create your tests here.
+from proj.settings_checks import validate_core_settings
+
+TEST_SETTINGS = override_settings(
+    SECURE_SSL_REDIRECT=False,
+    ALLOWED_HOSTS=["testserver"],
+    BASE_URL="https://example.com",
+    STORAGES={
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        }
+    },
+)
+
+
+def good_env(**overrides):
+    env = {
+        "SECRET_KEY": "a-real-secret-key-value",
+        "ALLOWED_HOSTS": "example.com",
+        "BASE_URL": "https://example.com",
+        "DB_ENGINE": "postgres",
+        "DB_NAME": "db",
+        "DB_USER": "u",
+        "DB_PASSWORD": "p",
+        "DB_HOST": "db.internal",
+        "REDIS_URL": "redis://redis.internal:6379/0",
+        "R2_ACCESS_KEY_ID": "k",
+        "R2_SECRET_ACCESS_KEY": "s",
+        "R2_BUCKET_NAME": "b",
+        "R2_ENDPOINT_URL": "https://acc.r2.cloudflarestorage.com",
+        "STRIPE_SECRET_KEY": "sk",
+        "STRIPE_WEBHOOK_SECRET": "whsec",
+        "STRIPE_PRICE_STARTER": "p1",
+        "STRIPE_PRICE_GROWTH": "p2",
+        "STRIPE_PRICE_SCALE": "p3",
+    }
+    env.update(overrides)
+    return env
+
+
+@TEST_SETTINGS
+class CoreSettingsValidationTests(TestCase):
+    def test_good_env_passes(self):
+        self.assertTrue(validate_core_settings(good_env()))
+
+    def test_missing_redis_fails_with_name(self):
+        env = good_env()
+        env.pop("REDIS_URL")
+        with self.assertRaises(ImproperlyConfigured) as ctx:
+            validate_core_settings(env)
+        self.assertIn("REDIS_URL", str(ctx.exception))
+
+    def test_missing_r2_fails(self):
+        env = good_env(R2_BUCKET_NAME="")
+        with self.assertRaises(ImproperlyConfigured) as ctx:
+            validate_core_settings(env)
+        self.assertIn("R2_BUCKET_NAME", str(ctx.exception))
+
+    def test_missing_stripe_fails(self):
+        env = good_env(STRIPE_WEBHOOK_SECRET="", STRIPE_PRICE_SCALE="")
+        with self.assertRaises(ImproperlyConfigured) as ctx:
+            validate_core_settings(env)
+        self.assertIn("STRIPE_WEBHOOK_SECRET", str(ctx.exception))
+        self.assertIn("STRIPE_PRICE_SCALE", str(ctx.exception))
+
+    def test_sqlite_in_production_fails(self):
+        env = good_env(DB_ENGINE="sqlite")
+        with self.assertRaises(ImproperlyConfigured) as ctx:
+            validate_core_settings(env)
+        self.assertIn("DB_ENGINE", str(ctx.exception))
+
+    def test_dev_secret_key_fails(self):
+        env = good_env(SECRET_KEY="django-insecure-local-dev-only-not-for-production")
+        with self.assertRaises(ImproperlyConfigured) as ctx:
+            validate_core_settings(env)
+        self.assertIn("SECRET_KEY", str(ctx.exception))
+
+    def test_localhost_only_allowed_hosts_fails(self):
+        env = good_env(ALLOWED_HOSTS="localhost,127.0.0.1")
+        with self.assertRaises(ImproperlyConfigured) as ctx:
+            validate_core_settings(env)
+        self.assertIn("ALLOWED_HOSTS", str(ctx.exception))
+
+    def test_http_base_url_fails(self):
+        env = good_env(BASE_URL="http://example.com")
+        with self.assertRaises(ImproperlyConfigured) as ctx:
+            validate_core_settings(env)
+        self.assertIn("BASE_URL", str(ctx.exception))
+
+
+@TEST_SETTINGS
+class SeoTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user("u", email="u@example.com", password="x")
+
+    def test_public_pages_have_unique_titles_and_meta(self):
+        titles = set()
+        descriptions = set()
+        for name in ("home", "terms", "privacy"):
+            response = Client().get(reverse(name))
+            self.assertEqual(response.status_code, 200)
+            html = response.content.decode()
+            self.assertIn('name="robots" content="index, follow"', html)
+            self.assertIn('rel="canonical"', html)
+            self.assertIn('property="og:title"', html)
+            self.assertIn("<h1", html.lower())
+            titles.add(response.context["seo_title"])
+            descriptions.add(response.context["seo_description"])
+        self.assertEqual(len(titles), 3)
+        self.assertEqual(len(descriptions), 3)
+
+    def test_sitemap_lists_public_pages(self):
+        response = Client().get("/sitemap.xml")
+        self.assertEqual(response.status_code, 200)
+        body = response.content.decode()
+        self.assertIn("https://example.com/", body)
+        self.assertIn("https://example.com/terms/", body)
+        self.assertIn("https://example.com/privacy/", body)
+        self.assertNotIn("/dashboard/", body)
+
+    def test_robots_txt(self):
+        response = Client().get("/robots.txt")
+        self.assertEqual(response.status_code, 200)
+        body = response.content.decode()
+        self.assertIn("Disallow: /admin/", body)
+        self.assertIn("Disallow: /accounts/", body)
+        self.assertIn("Sitemap: https://example.com/sitemap.xml", body)
+
+    def test_app_pages_are_noindex(self):
+        client = Client()
+        client.force_login(self.user)
+        response = client.get(reverse("dashboard"))
+        self.assertIn(b'name="robots" content="noindex, nofollow"', response.content)
+
+
+@TEST_SETTINGS
+class RateLimitTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    @override_settings(RATE_LIMIT_PUBLIC="2/m")
+    def test_public_page_rate_limit(self):
+        client = Client()
+        self.assertEqual(client.get(reverse("home")).status_code, 200)
+        self.assertEqual(client.get(reverse("home")).status_code, 200)
+        self.assertEqual(client.get(reverse("home")).status_code, 429)
+
+    @override_settings(RATE_LIMIT_AUTH="2/m")
+    def test_oauth_login_rate_limit(self):
+        client = Client()
+        url = "/accounts/google/login/"
+        self.assertIn(client.get(url).status_code, (200, 302))
+        self.assertIn(client.get(url).status_code, (200, 302))
+        self.assertEqual(client.get(url).status_code, 429)

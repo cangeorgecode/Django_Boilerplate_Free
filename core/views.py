@@ -1,5 +1,7 @@
-from django.shortcuts import render
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
+from django.shortcuts import render
 from django.views import View
 
 
@@ -21,3 +23,20 @@ def terms(request):
 
 def privacy(request):
     return render(request, 'core/privacy.html')
+
+
+def robots_txt(request):
+    base = settings.BASE_URL.rstrip("/")
+    lines = [
+        "User-agent: *",
+        "Allow: /",
+        "Allow: /terms/",
+        "Allow: /privacy/",
+        "Disallow: /accounts/",
+        "Disallow: /admin/",
+        "Disallow: /billing/",
+        "Disallow: /uploads/",
+        "Disallow: /jobs/",
+        f"Sitemap: {base}/sitemap.xml",
+    ]
+    return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")

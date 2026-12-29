@@ -1,8 +1,12 @@
 from django.contrib import admin
-from django.urls import path, include, re_path
+from django.contrib.sitemaps.views import sitemap
+from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from django.views.static import serve
+
+from core.sitemaps import PublicPagesSitemap
+
+sitemaps = {"pages": PublicPagesSitemap}
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -10,6 +14,7 @@ urlpatterns = [
     path('billing/', include('billing.urls')),
     path('uploads/', include('uploads.urls')),
     path('jobs/', include('jobs.urls')),
+    path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='sitemap'),
     path('', include('core.urls')),
 ]
 

@@ -48,6 +48,8 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'django.contrib.sites',
+    'django.contrib.sitemaps',
     'django.contrib.staticfiles',
     'tailwind',
     'theme',
@@ -78,6 +80,7 @@ INTERNAL_IPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    'proj.middleware.RateLimitMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -172,6 +175,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'billing.context_processors.billing_status',
+                'core.context_processors.seo',
             ],
         },
     },
@@ -247,10 +251,9 @@ if not _R2_MISSING:
 elif DEBUG:
     STORAGES['default'] = {'BACKEND': 'django.core.files.storage.FileSystemStorage'}
 else:
-    from django.core.exceptions import ImproperlyConfigured
-    raise ImproperlyConfigured(
-        "Production requires Cloudflare R2: missing " + ", ".join(_R2_MISSING)
-    )
+    # Production requires R2; validate_core_settings() at the bottom of this
+    # file raises ImproperlyConfigured listing the missing variables.
+    STORAGES['default'] = {'BACKEND': 'django.core.files.storage.FileSystemStorage'}
 
 # Upload validation rules (generic defaults; override in settings for your app).
 UPLOAD_ALLOWED_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.pdf', '.txt', '.csv'}
@@ -366,5 +369,24 @@ for _plan in ('starter', 'growth', 'scale'):
 
 # price_id -> plan_slug (webhook reverse lookup)
 STRIPE_PLAN_PRICES = {price: slug for slug, price in PLAN_BY_SLUG.items()}
+
+SENTRY_DSN = os.getenv('SENTRY_DSN', '')
+if SENTRY_DSN:
+    import sentry_sdk
+    from sentry_sdk.integrations.django import DjangoIntegration
+    from sentry_sdk.integrations.celery import CeleryIntegration
+
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        integrations=[DjangoIntegration(), CeleryIntegration()],
+        send_default_pii=False,
+        traces_sample_rate=0.0,
+    )
+
+# Production configuration check: fail loudly with the exact missing vars.
+if not DEBUG:
+    from .settings_checks import validate_core_settings
+
+    validate_core_settings(os.environ)
 
 # "For no one can lay a foundation other than that which is laid, which is Jesus Christ - 1 Corinthians 3:11"
