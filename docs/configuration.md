@@ -1,9 +1,12 @@
 # Configuration
 
-Everything is configured through environment variables in `.env`
-(copy `.env.example` to get the full annotated template). Every feature
-**degrades gracefully** when its variables are unset: providers hide from the
-login page, billing disables, uploads stay on local disk, jobs run inline.
+Everything is configured through environment variables in `.env` (copy
+`.env.example` to get the full annotated template).
+
+In development (`DEBUG=True`) every optional service degrades to a local
+equivalent: SQLite, local disk, eager tasks, locmem cache, console email. In
+production (`DEBUG=False`) the core services are required and the app fails at
+startup listing exactly which variables are missing.
 
 Rules:
 
@@ -16,14 +19,15 @@ Rules:
 
 | Variable       | Default                        | Notes                                             |
 |----------------|--------------------------------|---------------------------------------------------|
-| `BASE_URL`     | `http://localhost:8000`        | Public base URL, used in redirect URIs and links  |
-| `SECRET_KEY`   | insecure dev fallback          | **Required before any deploy**: `python -c "import secrets; print(secrets.token_urlsafe(64))"` |
-| `DEBUG`        | `False`                        | `True` for local dev (disables SSL redirect)      |
-| `ALLOWED_HOSTS`| localhost,127.0.0.1,...        | Comma-separated; include `testserver` for tests   |
+| `BASE_URL`     | `http://localhost:8000`        | Public base URL, used in redirect URIs and links; must be `https://` in production |
+| `SECRET_KEY`   | insecure dev fallback          | **Required in production**: `python -c "import secrets; print(secrets.token_urlsafe(64))"` |
+| `DEBUG`        | `False`                        | `True` for local dev                              |
+| `ALLOWED_HOSTS`| localhost,127.0.0.1,...        | Comma-separated; include `testserver` for tests; production needs your real domain |
 
 ## Database
 
-`DB_ENGINE=sqlite` (default) uses `db.sqlite3` — no setup. For Postgres:
+`DB_ENGINE=sqlite` (default) uses `db.sqlite3` — dev only. Production
+requires Postgres:
 
 ```
 DB_ENGINE=postgres
@@ -38,7 +42,8 @@ DB_SSLMODE=prefer        # use 'require' in production
 ## Auth — Google (primary) and Meta/Facebook
 
 Social-only auth (`SOCIALACCOUNT_ONLY=True`): there is no local
-username/password signup, and Google supplies the verified email.
+username/password signup and no password-reset flow. Google supplies the
+verified email.
 
 **Google**
 
@@ -67,75 +72,76 @@ META_APP_SECRET=...
 Credentials are wired as settings-based provider apps read from env — never add
 the same provider as a SocialApp row in the Django admin (allauth raises
 `MultipleObjectsReturned`). A provider with no credentials is automatically
-hidden from the login page.
+hidden from the login page. Clicking a provider button redirects straight to
+the provider's consent page (`SOCIALACCOUNT_LOGIN_ON_GET=True`).
 
-Clicking a provider button redirects straight to the provider's consent page
-(`SOCIALACCOUNT_LOGIN_ON_GET=True`) — no intermediary page.
+## Billing — Stripe subscriptions only
 
-## Billing — Lemon Squeezy (primary) or Stripe
-
-`billing/tiers.py` is the single source of truth for plans and pricing. Client
-code never supplies prices; checkouts are created server-side and webhooks are
-re-validated against these definitions.
-
-- If the three `LEMONSQUEEZY_*` keys are all set, Lemon Squeezy is the gateway.
-- Otherwise, if `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` are set, Stripe is
-  the gateway.
-- Otherwise billing is disabled (the pricing page says so).
+`billing/tiers.py` holds the three plans (Starter, Growth, Scale). Price IDs
+come from env and form the server-side allowlist (`PLAN_BY_SLUG` /
+`STRIPE_PLAN_PRICES` in settings). The client only ever sends a plan slug.
+Checkouts are always `mode="subscription"`.
 
 ```
-# Lemon Squeezy (Merchant of Record — handles global tax/VAT)
-LEMONSQUEEZY_API_KEY=...
-LEMONSQUEEZY_WEBHOOK_SECRET=...
-LEMONSQUEEZY_STORE_ID=...
-LEMONSQUEEZY_VARIANT_STARTER=...
-LEMONSQUEEZY_VARIANT_GROWTH=...
-LEMONSQUEEZY_VARIANT_SCALE=...
-LEMONSQUEEZY_VARIANT_TOPUP_5=...
-
-# Stripe
 STRIPE_SECRET_KEY=...
 STRIPE_WEBHOOK_SECRET=...
 STRIPE_PRICE_STARTER=...
 STRIPE_PRICE_GROWTH=...
 STRIPE_PRICE_SCALE=...
-STRIPE_PRICE_TOPUP_5=...
 ```
 
-Create one price (Stripe) or variant (Lemon Squeezy) per tier, then paste its ID
-into the matching variable. The tier slugs and prices live in
-`billing/tiers.py` — change the product there, not in templates.
+Create one recurring **subscription** price per plan in Stripe and paste its ID
+into the matching variable. `STRIPE_PUBLISHABLE_KEY` is not needed: hosted
+Checkout and the Customer Portal redirect via server-created URLs.
 
-Webhook endpoints (signature-verified, replay-safe):
+Webhook endpoint: `/billing/webhooks/stripe/` — signature verified before
+parsing, idempotent via `WebhookEvent`, subscription state re-fetched from
+Stripe, old events ignored. Handles `checkout.session.completed`,
+`customer.subscription.created/updated/deleted`, `invoice.paid`,
+`invoice.payment_failed`. Test locally with:
 
-- `/billing/webhooks/lemonsqueezy/`
-- `/billing/webhooks/stripe/`
+```bash
+stripe listen --forward-to localhost:8000/billing/webhooks/stripe/
+```
 
-`STRIPE_WEBHOOK_SECRET` must be set or the Stripe webhook refuses to grant
-credits.
+Entitlement lives in one place: `user.has_active_subscription()` /
+`user.current_plan()` (`billing/entitlements.py`). `active` and `trialing`
+grant access (also when `cancel_at_period_end` is true, until
+`current_period_end`); `past_due` grants access with a banner; every other
+status grants nothing.
 
 ## Storage — Cloudflare R2
 
-S3-compatible object storage with local-disk fallback:
+Private bucket, S3-compatible. Production requires all four variables:
 
 ```
 R2_ACCESS_KEY_ID=...
 R2_SECRET_ACCESS_KEY=...
 R2_BUCKET_NAME=...
 R2_ENDPOINT_URL=https://<account_id>.r2.cloudflarestorage.com
-R2_PUBLIC_URL=           # optional custom domain, e.g. https://media.example.com
-MAX_STORAGE_BYTES_PER_USER=2147483648   # per-user quota, default 2 GB
 ```
 
-Until the first three are set, uploads land in local `FileSystemStorage`
-(media root). R2 specifics handled for you: region `auto`, path-style
-addressing, no ACLs. Transfers use presigned URLs scoped to the exact object
-key, content type and a short TTL. The upload flow is two-step
-(`/uploads/initiate/` then a presigned PUT or direct POST to
-`/uploads/complete/`), followed by `/uploads/assets/<id>/validate/` which runs
-ffprobe validation. If you use R2, allow the app's origin in the bucket's CORS
-settings or browser uploads will fail. Rejected files are deleted from storage
-automatically and their bytes reclaimed from the quota.
+Upload limits (optional overrides, bytes):
+
+```
+MAX_UPLOAD_BYTES=26214400               # default 25 MB per file
+MAX_STORAGE_BYTES_PER_USER=2147483648   # default 2 GB per user
+```
+
+In dev with these unset, uploads go to local disk (`FileSystemStorage`).
+
+R2 specifics handled for you: region `auto`, path-style addressing, no ACLs.
+Flow: `POST /uploads/initiate/` (validates extension + content type + size +
+quota, returns a presigned PUT scoped to the exact key and content type) ->
+browser PUTs to R2 -> `POST /uploads/complete/` (server confirms via
+`head_object` that the object exists, size is within the limit and content type
+matches, then marks it `ready`). Downloads use short-lived presigned GET URLs
+after an ownership check. Deletion removes the R2 object first, then the row.
+
+Bucket setup: keep the bucket **private** (no public access). Add a CORS rule
+allowing `PUT` from your app origin (no wildcard origin), with
+`Content-Type` allowed. A daily Beat task (`uploads.tasks.cleanup_stale_uploads`)
+expires stale `pending` uploads after 24h and deletes orphan R2 objects.
 
 ## Email
 
@@ -148,35 +154,28 @@ EMAIL_HOST_PASSWORD=...      # an app password, not the account password
 DEFAULT_FROM_EMAIL=no-reply@example.com
 ```
 
-## Jobs — Celery
+## Redis / Celery
 
 ```
-CELERY_BROKER_URL=redis://localhost:6379/0
+REDIS_URL=redis://localhost:6379/0
 ```
 
-Leave it empty in dev: tasks run inline (eager) so the pipeline works without
-Redis. In production, run workers:
+`REDIS_URL` is both the Celery broker and the cache backend (rate limiting).
+Leave it empty in dev (`DEBUG=True`): tasks run eager inline and cache uses
+locmem. In production it is required. Optional: `CELERY_TASK_TIME_LIMIT`,
+`CELERY_TASK_SOFT_TIME_LIMIT`.
+
+Run workers and the scheduler (systemd units in
+[Deployment](deployment.md)):
 
 ```bash
 celery -A proj worker -l info
+celery -A proj beat -l info
+python manage.py check_redis
 ```
 
-## Video pipeline services
+## Error tracking
 
 ```
-DEEPGRAM_API_KEY=...        # transcription (nova-3; zh-HK + en)
-ELEVENLABS_API_KEY=...      # voiceover
-ELEVENLABS_VOICE_ID=...     # which voice
-DEEPSEEK_API_KEY=...        # agent stage: caption/cut decisions
-DEEPSEEK_MODEL=deepseek-chat
+SENTRY_DSN=          # optional; when set, initialises Sentry (Django + Celery)
 ```
-
-ffmpeg/ffprobe must be on PATH (or point `FFMPEG_BINARY` / `FFPROBE_BINARY` at
-the binaries). Output is 1080x1920 (9:16) by default; override with
-`OUTPUT_VIDEO_WIDTH` / `OUTPUT_VIDEO_HEIGHT`.
-
-## Operations commands
-
-- `python manage.py validate_pending_uploads` — ffprobe-check pending media
-- `python manage.py prune_job_scratch --older-than-days 7` — clean finished job
-  workdirs
