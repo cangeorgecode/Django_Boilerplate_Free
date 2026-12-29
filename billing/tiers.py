@@ -1,7 +1,7 @@
-"""Single source of truth for plans. Pricing is never taken from the client:
-checkouts are created server-side from these slugs, and price IDs come from
-the environment allowlist."""
-import os
+"""Single source of truth for plan metadata. Price IDs and the allowlist live
+in settings (PLAN_BY_SLUG / STRIPE_PLAN_PRICES), built from env. Pricing is
+never taken from the client."""
+from django.conf import settings
 
 TIERS = [
     {
@@ -32,26 +32,17 @@ TIER_SLUGS = list(TIER_BY_SLUG.keys())
 
 
 def stripe_price_id(plan_slug):
-    """Price ID for a plan, from env (STRIPE_PRICE_STARTER etc.)."""
-    slug = (plan_slug or "").lower()
-    if slug not in TIER_BY_SLUG:
-        return ""
-    return os.getenv(f"STRIPE_PRICE_{slug.upper()}", "")
+    """Price ID for a plan from the settings allowlist (empty when unset)."""
+    return settings.PLAN_BY_SLUG.get((plan_slug or "").lower(), "")
 
 
 def plan_by_price_id(price_id):
     """Reverse lookup: Stripe price ID -> plan slug (empty when unknown)."""
-    price_id = str(price_id or "")
-    if not price_id:
-        return ""
-    for slug in TIER_SLUGS:
-        if stripe_price_id(slug) == price_id:
-            return slug
-    return ""
+    return settings.STRIPE_PLAN_PRICES.get(str(price_id or ""), "")
 
 
 def stripe_configured():
-    return all(os.getenv(k) for k in ("STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"))
+    return bool(settings.STRIPE_SECRET_KEY and settings.STRIPE_WEBHOOK_SECRET)
 
 
 def plan_configured(plan_slug):

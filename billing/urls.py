@@ -11,4 +11,5 @@ urlpatterns = [
     path("checkout/cancel/", views.checkout_cancel, name="checkout_cancel"),
     path("webhooks/stripe/", views.stripe_webhook, name="stripe_webhook"),
     path("manage/", views.manage, name="manage"),
+    path("portal/", views.portal, name="portal"),
 ]

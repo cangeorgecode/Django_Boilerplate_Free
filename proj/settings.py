@@ -171,6 +171,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'billing.context_processors.billing_status',
             ],
         },
     },
@@ -325,14 +326,18 @@ MEDIA_URL = '/media/'
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
-# Stripe (secondary gateway; Lemon Squeezy is the primary MoR)
+# Stripe (subscriptions only, 3 plans). Price IDs come from env; the allowlist
+# is the single source of truth for which price maps to which plan.
 STRIPE_SECRET_KEY = os.getenv('STRIPE_SECRET_KEY', '')
-STRIPE_PRICE_ID = os.getenv('STRIPE_PRICE_ID', '')
 STRIPE_WEBHOOK_SECRET = os.getenv('STRIPE_WEBHOOK_SECRET', '')
 
-# Lemon Squeezy (primary, Merchant of Record)
-LEMONSQUEEZY_API_KEY = os.getenv('LEMONSQUEEZY_API_KEY', '')
-LEMONSQUEEZY_WEBHOOK_SECRET = os.getenv('LEMONSQUEEZY_WEBHOOK_SECRET', '')
-LEMONSQUEEZY_STORE_ID = os.getenv('LEMONSQUEEZY_STORE_ID', '')
+PLAN_BY_SLUG = {}
+for _plan in ('starter', 'growth', 'scale'):
+    _price = os.getenv(f'STRIPE_PRICE_{_plan.upper()}', '')
+    if _price:
+        PLAN_BY_SLUG[_plan] = _price
+
+# price_id -> plan_slug (webhook reverse lookup)
+STRIPE_PLAN_PRICES = {price: slug for slug, price in PLAN_BY_SLUG.items()}
 
 # "For no one can lay a foundation other than that which is laid, which is Jesus Christ - 1 Corinthians 3:11"

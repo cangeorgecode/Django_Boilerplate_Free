@@ -25,6 +25,12 @@
                 {% if subscription.current_period_end %}{% if subscription.cancel_at_period_end %}Cancels{% else %}Renews{% endif %} {{ subscription.current_period_end|date:"M j, Y" }}{% endif %}
               </p>
             </div>
+            {% if has_customer %}
+            <form method="post" action="{% url 'billing:portal' %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline btn-sm">Manage billing</button>
+            </form>
+            {% endif %}
           </div>
         </div>
       </div>

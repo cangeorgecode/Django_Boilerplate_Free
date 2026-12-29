@@ -75,6 +75,14 @@
         </div>
     </div>
 
+    {% if payment_failed %}
+    <div class="max-w-3xl mx-auto mb-6 px-6">
+        <div class="alert alert-warning shadow-lg rounded-xl">
+            <span>Your last payment failed. Update your billing details in <a href="{% url 'billing:manage' %}" class="link">Manage billing</a> to keep your subscription.</span>
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Main Content with better padding -->
     <main class="flex-1 container mx-auto px-6 py-12 max-w-7xl">
         <!-- Global messages with daisyUI alerts -->
