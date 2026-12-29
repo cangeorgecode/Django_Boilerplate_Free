@@ -3,28 +3,22 @@
 {% block content %}
 <section class="py-12">
   <div class="max-w-2xl mx-auto px-6">
-    <h1 class="text-3xl font-bold mb-2">Create a video</h1>
+    <h1 class="text-3xl font-bold mb-2">Create a job</h1>
     <p class="text-base-content/70 mb-8">
-      Paste your script and pick the footage. We voice it, cut it into captions,
-      and assemble a 9:16 video.
+      Pick an uploaded file (optional) and queue a background job. The example
+      worker marks it done; replace the task with your own work.
     </p>
-
     <form method="post" class="card bg-base-200 shadow-xl">
       <div class="card-body">
         {% csrf_token %}
         {{ form.non_field_errors }}
         <div class="form-control">
-          <label class="label"><span class="label-text">{{ form.script.label }}</span></label>
-          {{ form.script }}
-          {{ form.script.errors }}
-        </div>
-        <div class="form-control mt-4">
-          <label class="label"><span class="label-text">{{ form.footage.label }}</span></label>
-          {{ form.footage }}
-          {{ form.footage.errors }}
+          <label class="label"><span class="label-text">{{ form.input_file.label }}</span></label>
+          {{ form.input_file }}
+          {{ form.input_file.errors }}
         </div>
         <div class="card-actions justify-end mt-6">
-          <button type="submit" class="btn btn-primary">Create video</button>
+          <button type="submit" class="btn btn-primary">Queue job</button>
         </div>
       </div>
     </form>

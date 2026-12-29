@@ -257,28 +257,35 @@ EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'no-reply@localhost')
 
 
-# Job pipeline — work dir for intermediate artifacts (scratch, cleaned per job)
-JOB_WORK_DIR = os.path.join(BASE_DIR, 'media', 'jobs')
-
-# Celery (Redis broker; unset = tasks run inline for local dev)
-CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', '')
+# Celery + Redis. REDIS_URL is the broker and the cache backend in production.
+# When DEBUG=True and REDIS_URL is unset, tasks run eager and cache uses locmem.
+REDIS_URL = os.getenv('REDIS_URL', '')
+CELERY_BROKER_URL = REDIS_URL
 CELERY_TASK_TIME_LIMIT = int(os.getenv('CELERY_TASK_TIME_LIMIT', '1800'))
 CELERY_TASK_SOFT_TIME_LIMIT = int(os.getenv('CELERY_TASK_SOFT_TIME_LIMIT', '1500'))
+CELERY_TASK_ACKS_LATE = True
+CELERY_TASK_ALWAYS_EAGER = bool(DEBUG and not REDIS_URL)
+CELERY_TASK_EAGER_PROPAGATES = CELERY_TASK_ALWAYS_EAGER
+CELERY_BEAT_SCHEDULE = {
+    'cleanup-stale-uploads-daily': {
+        'task': 'uploads.tasks.cleanup_stale_uploads',
+        'schedule': 24 * 60 * 60,  # daily
+    },
+}
 
-# Pipeline API services (all optional; each stage degrades or fails cleanly)
-DEEPGRAM_API_KEY = os.getenv('DEEPGRAM_API_KEY', '')
-DEEPGRAM_MODEL = os.getenv('DEEPGRAM_MODEL', 'nova-3')
-ELEVENLABS_API_KEY = os.getenv('ELEVENLABS_API_KEY', '')
-ELEVENLABS_VOICE_ID = os.getenv('ELEVENLABS_VOICE_ID', '')
-DEEPSEEK_API_KEY = os.getenv('DEEPSEEK_API_KEY', '')
-DEEPSEEK_BASE_URL = os.getenv('DEEPSEEK_BASE_URL', 'https://api.deepseek.com')
-DEEPSEEK_MODEL = os.getenv('DEEPSEEK_MODEL', 'deepseek-chat')
-
-# Video assembly
-FFMPEG_BINARY = os.getenv('FFMPEG_BINARY', 'ffmpeg')
-FFPROBE_BINARY = os.getenv('FFPROBE_BINARY', 'ffprobe')
-OUTPUT_VIDEO_WIDTH = int(os.getenv('OUTPUT_VIDEO_WIDTH', '1080'))
-OUTPUT_VIDEO_HEIGHT = int(os.getenv('OUTPUT_VIDEO_HEIGHT', '1920'))
+if REDIS_URL:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': REDIS_URL,
+        }
+    }
+else:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        }
+    }
 
 
 # Password validation
