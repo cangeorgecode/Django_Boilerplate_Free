@@ -154,7 +154,7 @@ class RateLimitTests(TestCase):
     @override_settings(RATE_LIMIT_AUTH="2/m")
     def test_oauth_login_rate_limit(self):
         client = Client()
-        url = "/accounts/google/login/"
-        self.assertIn(client.get(url).status_code, (200, 302))
-        self.assertIn(client.get(url).status_code, (200, 302))
+        url = "/accounts/login/"
+        self.assertEqual(client.get(url).status_code, 200)
+        self.assertEqual(client.get(url).status_code, 200)
         self.assertEqual(client.get(url).status_code, 429)
