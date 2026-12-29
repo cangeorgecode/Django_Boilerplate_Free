@@ -1,7 +1,7 @@
 from django.contrib.auth.models import User
 from django.db import models
 
-from uploads.models import MediaAsset
+from uploads.models import UploadedFile
 
 
 class Job(models.Model):
@@ -16,7 +16,7 @@ class Job(models.Model):
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="jobs")
     input_file = models.ForeignKey(
-        MediaAsset,
+        UploadedFile,
         on_delete=models.SET_NULL,
         related_name="jobs",
         null=True,

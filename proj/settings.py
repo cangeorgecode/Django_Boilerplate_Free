@@ -215,16 +215,24 @@ STORAGES = {
     },
 }
 
-# Media storage: Cloudflare R2 when configured, local disk otherwise (dev).
+# Media storage: Cloudflare R2 when configured; local disk only in dev.
 # R2 is S3-compatible but needs region 'auto', path-style addressing, and
 # NO ACLs (R2 rejects ACL headers — AWS_DEFAULT_ACL must stay None).
 R2_ACCESS_KEY_ID = os.getenv('R2_ACCESS_KEY_ID', '')
 R2_SECRET_ACCESS_KEY = os.getenv('R2_SECRET_ACCESS_KEY', '')
 R2_BUCKET_NAME = os.getenv('R2_BUCKET_NAME', '')
 R2_ENDPOINT_URL = os.getenv('R2_ENDPOINT_URL', '')
-R2_PUBLIC_URL = os.getenv('R2_PUBLIC_URL', '')  # optional custom domain, e.g. https://media.example.com
 
-if R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY and R2_BUCKET_NAME:
+_R2_MISSING = [
+    name for name, val in (
+        ('R2_ACCESS_KEY_ID', R2_ACCESS_KEY_ID),
+        ('R2_SECRET_ACCESS_KEY', R2_SECRET_ACCESS_KEY),
+        ('R2_BUCKET_NAME', R2_BUCKET_NAME),
+        ('R2_ENDPOINT_URL', R2_ENDPOINT_URL),
+    ) if not val
+]
+
+if not _R2_MISSING:
     STORAGES['default'] = {'BACKEND': 'storages.backends.s3.S3Storage'}
     AWS_ACCESS_KEY_ID = R2_ACCESS_KEY_ID
     AWS_SECRET_ACCESS_KEY = R2_SECRET_ACCESS_KEY
@@ -235,12 +243,24 @@ if R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY and R2_BUCKET_NAME:
     AWS_S3_FILE_OVERWRITE = False
     AWS_DEFAULT_ACL = None  # R2 does not support ACLs
     AWS_QUERYSTRING_AUTH = True
-    AWS_QUERYSTRING_EXPIRE = 3600
-else:
+    AWS_QUERYSTRING_EXPIRE = 600
+elif DEBUG:
     STORAGES['default'] = {'BACKEND': 'django.core.files.storage.FileSystemStorage'}
+else:
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured(
+        "Production requires Cloudflare R2: missing " + ", ".join(_R2_MISSING)
+    )
 
-# Per-user storage quota (bytes). Enforced at upload initiate AND complete.
+# Upload validation rules (generic defaults; override in settings for your app).
+UPLOAD_ALLOWED_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.pdf', '.txt', '.csv'}
+UPLOAD_ALLOWED_CONTENT_TYPES = {
+    'image/jpeg', 'image/png', 'image/webp', 'image/gif',
+    'application/pdf', 'text/plain', 'text/csv', 'application/csv',
+}
+MAX_UPLOAD_BYTES = int(os.getenv('MAX_UPLOAD_BYTES', str(25 * 1024 * 1024)))
 MAX_STORAGE_BYTES_PER_USER = int(os.getenv('MAX_STORAGE_BYTES_PER_USER', str(2 * 1024**3)))
+PENDING_UPLOAD_TIMEOUT_HOURS = 24
 
 
 # Email — Gmail SMTP when creds are set; console backend in dev so nothing

@@ -1,246 +1,257 @@
-import io
 import json
-import os
 import shutil
+import tempfile
+from datetime import timedelta
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
+from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
-from .models import MediaAsset
+from .models import UploadedFile
+from . import services
+from .tasks import cleanup_stale_uploads
 
-TEST_SETTINGS = override_settings(
+R2_SETTINGS = dict(
+    R2_ACCESS_KEY_ID="key",
+    R2_SECRET_ACCESS_KEY="secret",
+    R2_BUCKET_NAME="bucket",
+    R2_ENDPOINT_URL="https://example.r2.cloudflarestorage.com",
+)
+
+BASE_TEST_SETTINGS = dict(
     SECURE_SSL_REDIRECT=False,
     ALLOWED_HOSTS=["testserver"],
-    # Pin R2 OFF: tests must exercise the local-storage path and never reach
-    # the real bucket (ambient env / .env R2 keys would otherwise leak in).
-    R2_ACCESS_KEY_ID="",
-    R2_SECRET_ACCESS_KEY="",
-    R2_BUCKET_NAME="",
+    UPLOAD_ALLOWED_EXTENSIONS={".png", ".pdf", ".txt"},
+    UPLOAD_ALLOWED_CONTENT_TYPES={"image/png", "application/pdf", "text/plain"},
+    MAX_UPLOAD_BYTES=1024,
+    MAX_STORAGE_BYTES_PER_USER=4096,
     STORAGES={
-        "staticfiles": {
-            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
-        },
-        "default": {
-            "BACKEND": "django.core.files.storage.FileSystemStorage",
-        },
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     },
 )
 
 
-def _initiate(client, filename="clip.mp4", content_type="video/mp4", size=1024):
-    return client.post(
-        reverse("uploads:initiate"),
-        data=json.dumps({"filename": filename, "content_type": content_type, "size": size}),
-        content_type="application/json",
-    )
+def r2_settings(**extra):
+    return override_settings(**{**BASE_TEST_SETTINGS, **R2_SETTINGS, **extra})
 
 
-@TEST_SETTINGS
-class InitiateTests(TestCase):
+def local_settings(**extra):
+    return override_settings(**{
+        **BASE_TEST_SETTINGS,
+        "R2_ACCESS_KEY_ID": "",
+        "R2_SECRET_ACCESS_KEY": "",
+        "R2_BUCKET_NAME": "",
+        "R2_ENDPOINT_URL": "",
+        **extra,
+    })
+
+
+@r2_settings()
+class UploadR2Tests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user("up", email="u@example.com", password="x")
+        services.reset_client()
+        self.user = User.objects.create_user("a", email="a@example.com", password="x")
+        self.other = User.objects.create_user("b", email="b@example.com", password="x")
         self.client = Client()
         self.client.force_login(self.user)
+
+    def _initiate(self, client=None, **payload):
+        data = {"filename": "pic.png", "content_type": "image/png", "size": 500}
+        data.update(payload)
+        return (client or self.client).post(
+            reverse("uploads:initiate"),
+            data=json.dumps(data),
+            content_type="application/json",
+        )
+
+    def test_initiate_returns_presigned_put(self):
+        with patch("uploads.services.presign_put", return_value="https://r2.test/put") as presign:
+            response = self._initiate()
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["method"], "presign")
+        self.assertEqual(body["upload_url"], "https://r2.test/put")
+        presign.assert_called_once()
+        upload = UploadedFile.objects.get(pk=body["upload_id"])
+        self.assertEqual(upload.status, UploadedFile.Status.PENDING)
+        self.assertNotIn("pic.png", upload.r2_object_key)
+
+    def test_initiate_rejects_wrong_extension(self):
+        response = self._initiate(filename="evil.exe", content_type="image/png")
+        self.assertEqual(response.status_code, 400)
+
+    def test_initiate_rejects_wrong_content_type(self):
+        response = self._initiate(filename="pic.png", content_type="application/octet-stream")
+        self.assertEqual(response.status_code, 400)
+
+    def test_initiate_rejects_oversized(self):
+        response = self._initiate(size=1025)
+        self.assertEqual(response.status_code, 400)
+
+    def test_initiate_enforces_quota(self):
+        response = self._initiate(size=5000)
+        self.assertEqual(response.status_code, 400)
 
     def test_initiate_requires_login(self):
-        response = _initiate(Client())
+        response = self._initiate(client=Client())
         self.assertEqual(response.status_code, 302)
 
-    def test_initiate_rejects_bad_extension(self):
-        response = _initiate(self.client, filename="evil.exe", content_type="application/x-msdownload")
+    def test_complete_confirms_via_head_object(self):
+        with patch("uploads.services.presign_put", return_value="https://r2.test/put"):
+            upload_id = self._initiate().json()["upload_id"]
+        with patch("uploads.services.head_object", return_value={
+            "ContentLength": 500, "ContentType": "image/png"
+        }):
+            response = self.client.post(reverse("uploads:complete"), {"upload_id": upload_id})
+        self.assertEqual(response.status_code, 200)
+        upload = UploadedFile.objects.get(pk=upload_id)
+        self.assertEqual(upload.status, UploadedFile.Status.READY)
+
+    def test_complete_rejects_missing_object(self):
+        with patch("uploads.services.presign_put", return_value="https://r2.test/put"):
+            upload_id = self._initiate().json()["upload_id"]
+        with patch("uploads.services.head_object", return_value=None):
+            response = self.client.post(reverse("uploads:complete"), {"upload_id": upload_id})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(UploadedFile.objects.get(pk=upload_id).status, UploadedFile.Status.PENDING)
+
+    def test_complete_rejects_type_mismatch(self):
+        with patch("uploads.services.presign_put", return_value="https://r2.test/put"):
+            upload_id = self._initiate().json()["upload_id"]
+        with patch("uploads.services.head_object", return_value={
+            "ContentLength": 500, "ContentType": "application/pdf"
+        }):
+            response = self.client.post(reverse("uploads:complete"), {"upload_id": upload_id})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(UploadedFile.objects.get(pk=upload_id).status, UploadedFile.Status.REJECTED)
+
+    def test_complete_rejects_oversized_actual(self):
+        with patch("uploads.services.presign_put", return_value="https://r2.test/put"):
+            upload_id = self._initiate().json()["upload_id"]
+        with patch("uploads.services.head_object", return_value={
+            "ContentLength": 2048, "ContentType": "image/png"
+        }):
+            response = self.client.post(reverse("uploads:complete"), {"upload_id": upload_id})
         self.assertEqual(response.status_code, 400)
 
-    def test_initiate_rejects_bad_content_type(self):
-        response = _initiate(self.client, content_type="text/html")
-        self.assertEqual(response.status_code, 400)
-
-    def test_initiate_rejects_oversize(self):
-        response = _initiate(self.client, size=10 * 1024**3)
-        self.assertEqual(response.status_code, 400)
-
-    def test_initiate_neutralizes_path_traversal_name(self):
-        # The basename is stripped and the object key is a server UUID —
-        # a traversal filename can never influence the storage key.
-        response = _initiate(self.client, filename="../../etc/passwd.mp4")
-        self.assertEqual(response.status_code, 200)
-        asset = MediaAsset.objects.get(object_key=response.json()["object_key"])
-        self.assertEqual(asset.original_name, "passwd.mp4")
-        self.assertNotIn("..", asset.object_key)
-        self.assertNotIn("etc", asset.object_key)
-
-    def test_initiate_creates_pending_asset_direct_mode(self):
-        response = _initiate(self.client)
-        self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertEqual(data["method"], "direct")
-        asset = MediaAsset.objects.get(object_key=data["object_key"])
-        self.assertEqual(asset.user, self.user)
-        self.assertEqual(asset.status, MediaAsset.Status.PENDING)
-        self.assertNotIn("..", asset.object_key)
-
-
-@TEST_SETTINGS
-class CompleteAndDownloadTests(TestCase):
-    def setUp(self):
-        self.user = User.objects.create_user("up2", email="u2@example.com", password="x")
-        self.other = User.objects.create_user("other", email="o@example.com", password="x")
-        self.client = Client()
-        self.client.force_login(self.user)
-
-    def _create_asset(self):
-        response = _initiate(self.client)
-        return response.json()["object_key"]
-
-    def test_complete_accepts_real_file(self):
-        object_key = self._create_asset()
-        # A tiny valid media file: 0.5s of silence, generated at test time.
-        import subprocess
-        import tempfile
-        import os
-
-        with tempfile.TemporaryDirectory() as tmp:
-            media_path = os.path.join(tmp, "tiny.mp4")
-            result = subprocess.run(
-                ["ffmpeg", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
-                 "-t", "0.5", "-c:a", "aac", "-shortest", media_path],
-                capture_output=True,
-            )
-            if result.returncode != 0:
-                self.skipTest("ffmpeg unavailable")
-            with open(media_path, "rb") as fh:
-                content = fh.read()
-        response = self.client.post(
-            reverse("uploads:complete"),
-            {"object_key": object_key, "file": SimpleUploadedFile("tiny.mp4", content, content_type="video/mp4")},
-        )
-        self.assertEqual(response.status_code, 200)
-        asset = MediaAsset.objects.get(object_key=object_key)
-        self.assertIn(asset.status, (MediaAsset.Status.VALIDATED, MediaAsset.Status.PENDING))
-
-    def test_complete_rejects_garbage_file(self):
-        object_key = self._create_asset()
-        response = self.client.post(
-            reverse("uploads:complete"),
-            {"object_key": object_key, "file": SimpleUploadedFile("x.mp4", b"not media at all", content_type="video/mp4")},
-        )
-        self.assertEqual(response.status_code, 200)
-        asset = MediaAsset.objects.get(object_key=object_key)
-        self.assertEqual(asset.status, MediaAsset.Status.REJECTED)
-
-    def test_download_requires_ownership(self):
-        object_key = self._create_asset()
+    def test_other_user_cannot_complete_download_or_delete(self):
+        with patch("uploads.services.presign_put", return_value="https://r2.test/put"):
+            upload_id = self._initiate().json()["upload_id"]
         other_client = Client()
         other_client.force_login(self.other)
-        asset = MediaAsset.objects.get(object_key=object_key)
-        response = other_client.get(reverse("uploads:download", args=[asset.pk]))
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(
+            other_client.post(reverse("uploads:complete"), {"upload_id": upload_id}).status_code, 404
+        )
+        UploadedFile.objects.filter(pk=upload_id).update(status=UploadedFile.Status.READY)
+        self.assertEqual(other_client.get(reverse("uploads:download", args=[upload_id])).status_code, 404)
+        self.assertEqual(other_client.post(reverse("uploads:delete", args=[upload_id])).status_code, 404)
+        self.assertTrue(UploadedFile.objects.filter(pk=upload_id).exists())
+        # other user's list stays empty
+        listing = other_client.get(reverse("uploads:my_assets")).json()
+        self.assertEqual(listing["files"], [])
 
-    def test_delete_requires_ownership(self):
-        object_key = self._create_asset()
-        asset = MediaAsset.objects.get(object_key=object_key)
-        other_client = Client()
-        other_client.force_login(self.other)
-        response = other_client.post(reverse("uploads:delete", args=[asset.pk]))
-        self.assertEqual(response.status_code, 404)
-        self.assertTrue(MediaAsset.objects.filter(pk=asset.pk).exists())
+    def test_download_redirects_to_presigned_get(self):
+        upload = UploadedFile.objects.create(
+            user=self.user, r2_object_key="uploads/1/x.png",
+            original_filename="x.png", content_type="image/png", size=10,
+            status=UploadedFile.Status.READY,
+        )
+        with patch("uploads.services.presign_get", return_value="https://r2.test/get"):
+            response = self.client.get(reverse("uploads:download", args=[upload.pk]))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "https://r2.test/get")
 
-
-@TEST_SETTINGS
-@override_settings(MAX_STORAGE_BYTES_PER_USER=1500)
-class QuotaTests(TestCase):
-    def setUp(self):
-        self.user = User.objects.create_user("quota", email="q@example.com", password="x")
-        self.client = Client()
-        self.client.force_login(self.user)
-
-    def test_initiate_within_quota(self):
-        response = _initiate(self.client, size=1000)
+    def test_delete_removes_object_and_row(self):
+        upload = UploadedFile.objects.create(
+            user=self.user, r2_object_key="uploads/1/x.png",
+            original_filename="x.png", content_type="image/png", size=10,
+            status=UploadedFile.Status.READY,
+        )
+        with patch("uploads.services.delete_object") as delete_object:
+            response = self.client.post(reverse("uploads:delete", args=[upload.pk]))
         self.assertEqual(response.status_code, 200)
+        delete_object.assert_called_once_with("uploads/1/x.png")
+        self.assertFalse(UploadedFile.objects.filter(pk=upload.pk).exists())
 
-    def test_initiate_blocks_over_quota(self):
-        response = _initiate(self.client, size=2000)
-        self.assertEqual(response.status_code, 400)
-        self.assertIn("quota", response.json()["error"])
+    def test_delete_keeps_row_when_object_delete_fails(self):
+        upload = UploadedFile.objects.create(
+            user=self.user, r2_object_key="uploads/1/x.png",
+            original_filename="x.png", content_type="image/png", size=10,
+            status=UploadedFile.Status.READY,
+        )
+        with patch("uploads.services.delete_object", side_effect=RuntimeError("r2 down")):
+            response = self.client.post(reverse("uploads:delete", args=[upload.pk]))
+        self.assertEqual(response.status_code, 500)
+        self.assertTrue(UploadedFile.objects.filter(pk=upload.pk).exists())
 
-    def test_quota_counts_existing_assets(self):
-        _initiate(self.client, size=1000)
-        response = _initiate(self.client, size=600)  # 1600 total > 1500
-        self.assertEqual(response.status_code, 400)
+    def test_cleanup_expires_stale_pending_and_orphans(self):
+        old = UploadedFile.objects.create(
+            user=self.user, r2_object_key="uploads/1/old.png",
+            content_type="image/png", size=10, status=UploadedFile.Status.PENDING,
+        )
+        UploadedFile.objects.filter(pk=old.pk).update(
+            created_at=timezone.now() - timedelta(hours=48)
+        )
+        fresh = UploadedFile.objects.create(
+            user=self.user, r2_object_key="uploads/1/fresh.png",
+            content_type="image/png", size=10, status=UploadedFile.Status.PENDING,
+        )
+        ready = UploadedFile.objects.create(
+            user=self.user, r2_object_key="uploads/1/ready.png",
+            content_type="image/png", size=10, status=UploadedFile.Status.READY,
+        )
+        with patch("uploads.services.list_object_keys",
+                   return_value=["uploads/1/ready.png", "uploads/1/orphan.png"]), \
+             patch("uploads.services.delete_object") as delete_object:
+            result = cleanup_stale_uploads.apply()
+        self.assertEqual(result.result, {"expired_pending": 1, "orphan_objects": 1})
+        old.refresh_from_db()
+        self.assertEqual(old.status, UploadedFile.Status.REJECTED)
+        self.assertEqual(UploadedFile.objects.get(pk=fresh.pk).status, UploadedFile.Status.PENDING)
+        self.assertEqual(UploadedFile.objects.get(pk=ready.pk).status, UploadedFile.Status.READY)
+        self.assertEqual(UploadedFile.objects.filter(pk=fresh.pk).count(), 1)
+        deleted_keys = {call.args[0] for call in delete_object.call_args_list}
+        self.assertIn("uploads/1/orphan.png", deleted_keys)
+        self.assertNotIn("uploads/1/ready.png", deleted_keys)
 
 
-@TEST_SETTINGS
-class UploadPageAndValidateTests(TestCase):
+class UploadLocalDevTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user("pg", email="p@example.com", password="x")
-        self.other = User.objects.create_user("oth", email="o2@example.com", password="x")
+        self.tmp = tempfile.mkdtemp()
+        self.user = User.objects.create_user("dev", email="d@example.com", password="x")
         self.client = Client()
         self.client.force_login(self.user)
+        self.override = local_settings(MEDIA_ROOT=self.tmp)
+        self.override.enable()
+
+    def tearDown(self):
+        self.override.disable()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_local_upload_flow_and_download(self):
+        response = self.client.post(
+            reverse("uploads:initiate"),
+            data=json.dumps({"filename": "note.txt", "content_type": "text/plain", "size": 5}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["method"], "direct")
+        upload_id = body["upload_id"]
+        f = SimpleUploadedFile("note.txt", b"hello", content_type="text/plain")
+        response = self.client.post(reverse("uploads:complete"),
+                                    {"upload_id": upload_id, "file": f})
+        self.assertEqual(response.status_code, 200)
+        upload = UploadedFile.objects.get(pk=upload_id)
+        self.assertEqual(upload.status, UploadedFile.Status.READY)
+        download = self.client.get(reverse("uploads:download", args=[upload.pk]))
+        self.assertEqual(download.status_code, 200)
 
     def test_upload_page_requires_login(self):
         response = Client().get(reverse("uploads:upload"))
         self.assertEqual(response.status_code, 302)
-
-    def test_upload_page_renders(self):
-        response = self.client.get(reverse("uploads:upload"))
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Upload footage")
-
-    def test_validate_requires_ownership(self):
-        asset = MediaAsset.objects.create(
-            user=self.other,
-            object_key="uploads/99/abc.mp4",
-            original_name="x.mp4",
-            content_type="video/mp4",
-            size=10,
-        )
-        response = self.client.post(reverse("uploads:validate", args=[asset.pk]))
-        self.assertEqual(response.status_code, 404)
-
-    def test_validate_rejects_garbage_file(self):
-        object_key = _initiate(self.client).json()["object_key"]
-        self.client.post(
-            reverse("uploads:complete"),
-            {"object_key": object_key,
-             "file": SimpleUploadedFile("x.mp4", b"garbage bytes", content_type="video/mp4")},
-        )
-        asset = MediaAsset.objects.get(object_key=object_key)
-        # The complete step may have validated already; exercise the endpoint
-        # itself by resetting to pending.
-        asset.status = MediaAsset.Status.PENDING
-        asset.save(update_fields=["status"])
-        response = self.client.post(reverse("uploads:validate", args=[asset.pk]))
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["status"], MediaAsset.Status.REJECTED)
-
-    def test_validate_accepts_real_media(self):
-        import subprocess
-        import tempfile
-
-        if shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None:
-            self.skipTest("ffmpeg/ffprobe unavailable")
-        with tempfile.TemporaryDirectory() as tmp:
-            media_path = os.path.join(tmp, "tiny.mp4")
-            result = subprocess.run(
-                ["ffmpeg", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
-                 "-t", "0.5", "-c:a", "aac", "-shortest", media_path],
-                capture_output=True,
-            )
-            if result.returncode != 0:
-                self.skipTest("ffmpeg unavailable")
-            with open(media_path, "rb") as fh:
-                content = fh.read()
-
-        object_key = _initiate(self.client).json()["object_key"]
-        self.client.post(
-            reverse("uploads:complete"),
-            {"object_key": object_key,
-             "file": SimpleUploadedFile("tiny.mp4", content, content_type="video/mp4")},
-        )
-        asset = MediaAsset.objects.get(object_key=object_key)
-        asset.status = MediaAsset.Status.PENDING
-        asset.save(update_fields=["status"])
-        response = self.client.post(reverse("uploads:validate", args=[asset.pk]))
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["status"], MediaAsset.Status.VALIDATED)
