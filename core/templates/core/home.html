@@ -130,6 +130,108 @@
   </div>
 </section>
 
+<section id="who" class="border-y-2 border-primary bg-base-200/70">
+  <div class="max-w-6xl mx-auto px-6 py-20">
+    <span class="sticker sticker--coral mb-4">who it's for</span>
+    <h2 class="ink-serif text-4xl md:text-5xl mt-2 mb-3">Three ways solo devs use it.</h2>
+    <p class="text-base-content/70 max-w-2xl mb-10">Pick the one closest to your idea. The core is the same for all three.</p>
+
+    <div class="grid sm:grid-cols-3 gap-6">
+      <div class="brutal rounded-[1.5rem] bg-base-100 p-6">
+        <span class="text-3xl">🧾</span>
+        <h3 class="ink-serif text-xl mt-4 mb-2">A paid micro-tool</h3>
+        <p class="text-base-content/75 text-sm leading-relaxed">A small utility people pay $19 a month for. Sign-in and Stripe are already there; you add the tool.</p>
+      </div>
+      <div class="brutal rounded-[1.5rem] bg-base-100 p-6">
+        <span class="text-3xl">📊</span>
+        <h3 class="ink-serif text-xl mt-4 mb-2">An internal dashboard</h3>
+        <p class="text-base-content/75 text-sm leading-relaxed">A login-only app for one team or one client. Uploads and background jobs cover the heavy lifting.</p>
+      </div>
+      <div class="brutal rounded-[1.5rem] bg-base-100 p-6">
+        <span class="text-3xl">🔒</span>
+        <h3 class="ink-serif text-xl mt-4 mb-2">A gated content or data app</h3>
+        <p class="text-base-content/75 text-sm leading-relaxed">Content that opens once someone subscribes. Gate the views with <code>has_active_subscription()</code> and ship.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="max-w-6xl mx-auto px-6 py-20">
+  <div class="flex items-end justify-between flex-wrap gap-4 mb-3">
+    <div>
+      <span class="sticker sticker--sand mb-4">pricing</span>
+      <h2 class="ink-serif text-4xl md:text-5xl mt-2">Simple plans. No surprises.</h2>
+    </div>
+    <a href="{% url 'billing:pricing' %}" class="btn btn-ghost rounded-full px-6 border-2 border-primary">Full pricing ↗</a>
+  </div>
+  <p class="text-base-content/70 max-w-2xl mb-10">Monthly plans, cancel anytime. Same code, three levels of access.</p>
+
+  {% if not billing_configured %}
+  <div class="mb-8 max-w-xl rounded-2xl border-2 border-primary bg-warning/25 px-5 py-4 text-sm">
+    Billing is not configured yet — checkouts are disabled until then.
+  </div>
+  {% endif %}
+
+  <div class="grid md:grid-cols-3 gap-6 items-stretch">
+    {% for plan in plan_cards %}
+    <div class="rounded-[1.5rem] border-2 border-primary p-6 flex flex-col {% if plan.badge %}bg-primary text-primary-content shadow-[6px_6px_0_0_#e0745e]{% else %}bg-base-100 brutal{% endif %}">
+      <div class="flex items-center justify-between">
+        <h3 class="ink-serif text-2xl">{{ plan.name }}</h3>
+        {% if plan.badge %}<span class="rounded-full bg-secondary text-secondary-content text-xs font-bold px-3 py-1">{{ plan.badge }}</span>{% endif %}
+      </div>
+      <p class="text-sm mt-1 {% if plan.badge %}text-primary-content/75{% else %}text-base-content/65{% endif %}">{{ plan.blurb }}</p>
+      <div class="mt-5">
+        <span class="ink-serif text-4xl">${{ plan.monthly_usd }}</span>
+        <span class="text-sm {% if plan.badge %}text-primary-content/60{% else %}text-base-content/50{% endif %}">/mo</span>
+      </div>
+      <div class="mt-auto pt-6">
+        {% if plan.configured %}
+        <form method="post" action="{% url 'billing:checkout' plan.slug %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-block rounded-full border-2 border-primary {% if plan.badge %}btn-secondary{% else %}btn-primary{% endif %}">Choose {{ plan.name }}</button>
+        </form>
+        {% else %}
+        <button class="btn btn-block rounded-full border-2 border-primary btn-disabled" disabled>Coming soon</button>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="faq" class="border-y-2 border-primary bg-accent/40">
+  <div class="max-w-4xl mx-auto px-6 py-20">
+    <span class="sticker sticker--teal mb-4">faq</span>
+    <h2 class="ink-serif text-4xl md:text-5xl mt-2 mb-10">Questions people actually ask.</h2>
+    <div class="space-y-4">
+      <details class="rounded-2xl border-2 border-primary bg-base-100 p-6" open>
+        <summary class="font-bold cursor-pointer">What exactly do I get?</summary>
+        <p class="text-sm text-base-content/75 mt-3">The full Django repo: auth, Stripe subscriptions, jobs, uploads, security settings, SEO and tests. Docs cover setup and deployment.</p>
+      </details>
+      <details class="rounded-2xl border-2 border-primary bg-base-100 p-6">
+        <summary class="font-bold cursor-pointer">What is not included?</summary>
+        <p class="text-sm text-base-content/75 mt-3">No credits system, no second payment provider, no password login, no media pipeline. Those were removed on purpose to keep the repo small.</p>
+      </details>
+      <details class="rounded-2xl border-2 border-primary bg-base-100 p-6">
+        <summary class="font-bold cursor-pointer">Do I need Postgres, Redis and R2 just to run it?</summary>
+        <p class="text-sm text-base-content/75 mt-3">No. With <code>DEBUG=True</code> it runs on SQLite, local disk, inline tasks and locmem cache. Production requires them and tells you what is missing at startup.</p>
+      </details>
+      <details class="rounded-2xl border-2 border-primary bg-base-100 p-6">
+        <summary class="font-bold cursor-pointer">Which versions does it target?</summary>
+        <p class="text-sm text-base-content/75 mt-3">Django 6.0 and Python 3.12+. Tests pass on Python 3.14.</p>
+      </details>
+      <details class="rounded-2xl border-2 border-primary bg-base-100 p-6">
+        <summary class="font-bold cursor-pointer">Can I use it for more than one project?</summary>
+        <p class="text-sm text-base-content/75 mt-3">Yes. Clone it per project, delete what you don't need, keep what saves you time. See the licence on GitHub for the exact terms.</p>
+      </details>
+      <details class="rounded-2xl border-2 border-primary bg-base-100 p-6">
+        <summary class="font-bold cursor-pointer">What if I get stuck, or want a refund?</summary>
+        <p class="text-sm text-base-content/75 mt-3">Email <a class="link font-medium" href="mailto:hello@example.com">hello@example.com</a> and I'll usually reply within a day. Refunds within 14 days, no questions asked.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
 <section class="max-w-6xl mx-auto px-6 pb-24">
   <div class="relative overflow-hidden rounded-[2rem] bg-primary text-primary-content px-8 py-12 md:px-14 md:py-16 border-2 border-primary shadow-[8px_8px_0_0_#e0745e]">
     <div class="blob bg-accent/30 -bottom-24 -right-16 h-72 w-72"></div>

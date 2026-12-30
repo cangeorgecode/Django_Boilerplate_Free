@@ -9,7 +9,17 @@ class HomeView(View):
     template_name = 'core/home.html'
 
     def get(self, request):
-        return render(request, self.template_name)
+        from billing import tiers
+
+        plan_cards = [
+            {**tier, "configured": tiers.plan_configured(tier["slug"])}
+            for tier in tiers.TIERS
+        ]
+        return render(
+            request,
+            self.template_name,
+            {"plan_cards": plan_cards, "billing_configured": tiers.stripe_configured()},
+        )
 
 
 @login_required
