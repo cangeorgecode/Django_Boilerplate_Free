@@ -132,6 +132,12 @@ class SeoTests(TestCase):
         self.assertIn("Disallow: /accounts/", body)
         self.assertIn("Sitemap: https://example.com/sitemap.xml", body)
 
+    def test_ai_prompt_page_is_noindex(self):
+        response = Client().get(reverse("ai_prompt"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Read AGENTS.md")
+        self.assertIn(b'name="robots" content="noindex, nofollow"', response.content)
+
     def test_app_pages_are_noindex(self):
         client = Client()
         client.force_login(self.user)

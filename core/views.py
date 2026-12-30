@@ -25,6 +25,10 @@ def privacy(request):
     return render(request, 'core/privacy.html')
 
 
+def ai_prompt(request):
+    return render(request, 'core/ai_prompt.html')
+
+
 def robots_txt(request):
     base = settings.BASE_URL.rstrip("/")
     lines = [

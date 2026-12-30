@@ -90,37 +90,42 @@
   <p class="text-base-content/75 max-w-2xl mb-10">
     DJ Boilerplate is built to be handed to an AI coding agent. The core is
     finished and tested, and <code>AGENTS.md</code> tells the agent what not to
-    break. This flow was run end to end: a new app was added, gated by
-    <code>has_active_subscription()</code>, and all 70 core tests still passed.
+    break. We ran this flow end to end: a new app was added, gated by
+    <code>has_active_subscription()</code>, and all core tests still passed.
   </p>
 
-  <div class="grid md:grid-cols-2 gap-6">
+  <div class="grid md:grid-cols-[1fr_auto_1fr_auto_1fr] items-stretch gap-4 md:gap-2">
     <div class="brutal rounded-[1.5rem] bg-base-100 p-6">
       <span class="hand text-3xl text-secondary">1</span>
       <h3 class="ink-serif text-xl mt-1 mb-1">Write your idea down</h3>
       <p class="text-base-content/75 text-sm leading-relaxed">One paragraph: who it's for and what one thing it does. Keep it small enough to ship.</p>
     </div>
+
+    <div class="hidden md:flex items-center justify-center text-secondary" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 24c10-6 22-6 34 0M30 13l12 11-12 11"/>
+      </svg>
+    </div>
+    <div class="hand text-2xl text-secondary text-center md:hidden" aria-hidden="true">↓</div>
+
     <div class="brutal rounded-[1.5rem] bg-base-100 p-6">
       <span class="hand text-3xl text-secondary">2</span>
       <h3 class="ink-serif text-xl mt-1 mb-1">Clone the boilerplate</h3>
       <p class="text-base-content/75 text-sm leading-relaxed">Clone, install, migrate, run the tests. 70 tests pass before you change anything, so you know your baseline.</p>
     </div>
-    <div class="brutal rounded-[1.5rem] bg-base-100 p-6 md:col-span-2">
+
+    <div class="hidden md:flex items-center justify-center text-secondary" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 24c10-6 22-6 34 0M30 13l12 11-12 11"/>
+      </svg>
+    </div>
+    <div class="hand text-2xl text-secondary text-center md:hidden" aria-hidden="true">↓</div>
+
+    <div class="brutal rounded-[1.5rem] bg-accent/70 p-6">
       <span class="hand text-3xl text-secondary">3</span>
-      <h3 class="ink-serif text-xl mt-1 mb-1">Give the repo and the idea to your AI agent</h3>
-      <p class="text-base-content/75 text-sm leading-relaxed mb-4">
-        The agent reads <code>AGENTS.md</code> (commands, app layout, rules like
-        "gate paid features with <code>has_active_subscription()</code>" and
-        "scope every query to the user") and adds your product as a new Django app.
-      </p>
-      <div class="rounded-2xl bg-primary text-primary-content p-4 font-mono text-xs md:text-sm overflow-x-auto">
-<pre class="leading-relaxed">Read AGENTS.md and README.md first.
-Add a new app "recipes" for: [your idea in one paragraph].
-Keep billing, uploads, jobs, security and SEO intact.
-Gate paid features with request.user.has_active_subscription().
-Add models, views, templates and tests, then run:
-python manage.py test</pre>
-      </div>
+      <h3 class="ink-serif text-xl mt-1 mb-1">Hand it to your AI agent</h3>
+      <p class="text-base-content/75 text-sm leading-relaxed">Give the agent the repo, <code>AGENTS.md</code> and our prompt. It adds your product as a new Django app and keeps the core intact.</p>
+      <a href="{% url 'ai_prompt' %}" target="_blank" rel="noopener" class="btn btn-primary btn-sm rounded-full px-4 mt-4 border-2 border-primary">Open the AI prompt ↗</a>
     </div>
   </div>
 

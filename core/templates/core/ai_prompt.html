@@ -1,0 +1,66 @@
+{% extends 'core/base.html' %}
+
+{% block title %}AI agent prompt — DJ Boilerplate{% endblock %}
+
+{% block content %}
+<section class="max-w-3xl mx-auto px-6 py-14">
+  <span class="sticker sticker--teal mb-6">copy, paste, build</span>
+  <h1 class="ink-serif text-4xl md:text-5xl mt-4 mb-3">Prompt for your AI agent</h1>
+  <p class="text-base-content/75 mb-8">
+    Paste this into Claude Code, Cursor, Codex or any agent that can read the
+    repo. Replace the bracketed idea with yours, then let it run
+    <code>python manage.py test</code>.
+  </p>
+
+  <div class="rounded-[1.75rem] bg-primary text-primary-content p-6 md:p-8 border-2 border-primary shadow-[8px_8px_0_0_#e0745e]">
+    <div class="flex justify-between items-center mb-4">
+      <div class="flex gap-2">
+        <span class="h-3 w-3 rounded-full bg-secondary"></span>
+        <span class="h-3 w-3 rounded-full bg-accent"></span>
+        <span class="h-3 w-3 rounded-full bg-primary-content/40"></span>
+      </div>
+      <button type="button" id="copy-prompt" class="btn btn-secondary btn-sm rounded-full px-4 border-2 border-primary-content/20">Copy prompt</button>
+    </div>
+<pre id="prompt-text" class="leading-relaxed font-mono text-xs md:text-sm whitespace-pre-wrap">Read AGENTS.md, README.md and docs/architecture.md first.
+
+This repo is DJ Boilerplate, a finished Django 6 SaaS starter.
+I am building this product on top of it:
+
+  [YOUR IDEA: one paragraph. Who it is for and what one thing it does.]
+
+Your job:
+1. Add the product as one or more new Django apps. Do not rewrite the core
+   apps (accounts, billing, uploads, jobs, core) and do not remove their tests.
+2. Start with models and migrations, then views and templates, then any
+   background tasks. Use uploads.UploadedFile for user files and jobs.Job as
+   the pattern for background work.
+3. Gate paid features with request.user.has_active_subscription() and
+   request.user.current_plan() from billing/entitlements.py. Do not invent a
+   second access check.
+4. Scope every query to request.user. Never fetch an object by pk without an
+   ownership filter.
+5. Add new settings as env vars with safe dev defaults; update .env.example
+   and proj/settings_checks.py if production requires them.
+6. Extend core/base.html in templates, reuse the existing palette and helpers
+   (.ink-serif, .sticker, .brutal, .hand). Run "npm run build" in
+   theme/static_src if you add new Tailwind classes.
+7. Write tests for everything you add. Tests that render templates must copy
+   the override_settings(...) block from billing/tests.py.
+8. Run "python manage.py test" before finishing and keep the suite green.
+   Report what you added, what you changed, and the test result.</pre>
+  </div>
+
+  <p class="hand text-xl text-secondary mt-6 -rotate-1">^ swap in your idea and let the robot do the typing.</p>
+</section>
+
+<script>
+  document.getElementById('copy-prompt').addEventListener('click', function () {
+    var text = document.getElementById('prompt-text').innerText;
+    navigator.clipboard.writeText(text.trim()).then(function () {
+      var btn = document.getElementById('copy-prompt');
+      btn.textContent = 'Copied!';
+      setTimeout(function () { btn.textContent = 'Copy prompt'; }, 1800);
+    });
+  });
+</script>
+{% endblock content %}
