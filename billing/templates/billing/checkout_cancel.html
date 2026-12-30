@@ -2,9 +2,10 @@
 
 {% block content %}
 <section class="max-w-xl mx-auto px-6 py-24 text-center">
-  <div class="h-10 w-10 rounded-full bg-accent mx-auto mb-8"></div>
-  <h1 class="ink-serif text-4xl mb-4">Checkout cancelled</h1>
-  <p class="text-base-content/65 mb-8">No charge was made. Pick a plan whenever you're ready.</p>
-  <a href="{% url 'billing:pricing' %}" class="btn btn-primary rounded-full px-8">Back to pricing</a>
+  <div class="h-12 w-12 rounded-full bg-accent mx-auto mb-8 -rotate-12 border-2 border-primary"></div>
+  <span class="sticker sticker--sand mb-6">no charge, no drama</span>
+  <h1 class="ink-serif text-4xl md:text-5xl mb-4">Checkout cancelled</h1>
+  <p class="text-base-content/70 mb-8">No charge was made. The plans will be here when you're ready to commit.</p>
+  <a href="{% url 'billing:pricing' %}" class="btn btn-primary rounded-full px-8 border-2 border-primary shadow-[4px_4px_0_0_#F1626B] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#F1626B] transition-all">Back to pricing</a>
 </section>
 {% endblock content %}

@@ -38,7 +38,7 @@
   --radius-selector: 2rem;
   --radius-field: 0.9rem;
   --radius-box: 1.5rem;
-  --border: 1px;
+  --border: 2px;
   --depth: 1;
   --noise: 0;
 }
@@ -46,6 +46,7 @@
 @theme {
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-hand: "Caveat", cursive;
 }
 
 /**
@@ -54,12 +55,16 @@
   */
 @source "../../../**/*.{html,py,js}";
 
-/* --- Atelier helpers ---------------------------------------------------- */
+/* --- Unserious helpers --------------------------------------------------- */
 
 .ink-serif {
   font-family: var(--font-display);
   font-weight: 500;
   letter-spacing: -0.02em;
+}
+
+.hand {
+  font-family: var(--font-hand);
 }
 
 .grain {
@@ -84,7 +89,7 @@
 }
 
 .hairline {
-  border-color: color-mix(in oklch, #113E53 14%, transparent);
+  border-color: color-mix(in oklch, #113E53 22%, transparent);
 }
 
 .eyebrow {
@@ -96,4 +101,83 @@
 
 .swatch-strip {
   background: linear-gradient(90deg, #F1626B 0 33%, #EFC18F 33% 66%, #113E53 66% 100%);
+}
+
+/* Sticker badge: rotated, hard shadow, sits on the page */
+.sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 2px solid #113E53;
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 0 #113E53;
+  transform: rotate(-2deg);
+  background: #FBF5EC;
+  color: #113E53;
+}
+.sticker--coral { background: #F1626B; color: #FFF7F1; transform: rotate(2deg); }
+.sticker--sand { background: #EFC18F; color: #113E53; transform: rotate(-3deg); }
+.sticker--teal { background: #113E53; color: #EFC18F; transform: rotate(1.5deg); }
+
+/* Hard-offset shadow card — poke it, it pushes back */
+.brutal {
+  border: 2px solid #113E53;
+  box-shadow: 6px 6px 0 0 #113E53;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.brutal:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 9px 9px 0 0 #113E53;
+}
+.brutal-pink { box-shadow: 6px 6px 0 0 #F1626B; border-color: #113E53; }
+.brutal-pink:hover { box-shadow: 9px 9px 0 0 #F1626B; }
+
+.wobble:hover {
+  animation: wobble 420ms ease-in-out;
+}
+@keyframes wobble {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-3deg) scale(1.03); }
+  75% { transform: rotate(3deg) scale(1.03); }
+}
+
+/* Marquee tape stuck to the top of the page */
+.tape {
+  background: #113E53;
+  color: #EFC18F;
+  overflow: hidden;
+  white-space: nowrap;
+  border-top: 2px solid #113E53;
+  border-bottom: 2px solid #113E53;
+}
+.tape__track {
+  display: inline-block;
+  padding: 0.45rem 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  animation: tape-scroll 26s linear infinite;
+}
+@keyframes tape-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tape__track { animation: none; }
+  .wobble:hover { animation: none; }
+}
+
+/* Squiggly underline that doesn't take itself too seriously */
+.squiggle {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='10' viewBox='0 0 80 10'%3E%3Cpath d='M0 6 Q 10 0, 20 6 T 40 6 T 60 6 T 80 6' fill='none' stroke='%23F1626B' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  background-size: 80px 10px;
+  padding-bottom: 0.35rem;
 }

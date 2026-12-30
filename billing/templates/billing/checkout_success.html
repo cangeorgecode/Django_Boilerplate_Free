@@ -2,11 +2,12 @@
 
 {% block content %}
 <section class="max-w-xl mx-auto px-6 py-24 text-center">
-  <div class="h-10 w-10 rounded-full swatch-strip mx-auto mb-8"></div>
-  <h1 class="ink-serif text-4xl mb-4">You're all set!</h1>
-  <p class="text-base-content/65 mb-8">
-    Your subscription is being activated. It may take a moment to show up — refresh if it doesn't.
+  <div class="h-12 w-12 rounded-full swatch-strip mx-auto mb-8 rotate-12 border-2 border-primary"></div>
+  <span class="sticker sticker--coral mb-6">money acquired</span>
+  <h1 class="ink-serif text-4xl md:text-5xl mb-4">You're all set!</h1>
+  <p class="text-base-content/70 mb-8">
+    Your subscription is being activated. It may take a moment to show up — refresh if it doesn't. Technology, eh?
   </p>
-  <a href="{% url 'dashboard' %}" class="btn btn-primary rounded-full px-8">Go to Dashboard</a>
+  <a href="{% url 'dashboard' %}" class="btn btn-primary rounded-full px-8 border-2 border-primary shadow-[4px_4px_0_0_#F1626B] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#F1626B] transition-all">Go to Dashboard</a>
 </section>
 {% endblock content %}

@@ -23,7 +23,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
 
     {% tailwind_css %}
     {% htmx_script %}
@@ -31,45 +31,53 @@
 
 <body class="grain min-h-screen flex flex-col bg-base-100 text-base-content antialiased font-sans selection:bg-secondary/30">
 
+    <!-- Top tape (decorative nonsense) -->
+    <div class="tape z-40" aria-hidden="true">
+        <div class="tape__track">
+            ✦ seriously unserious ✦ built by one person with too much coffee ✦ no popups, we promise ✦ click everything ✦
+            ✦ seriously unserious ✦ built by one person with too much coffee ✦ no popups, we promise ✦ click everything ✦
+        </div>
+    </div>
+
     <!-- Nav -->
-    <header class="sticky top-0 z-50 border-b hairline bg-base-100/85 backdrop-blur-md">
+    <header class="sticky top-0 z-50 border-b-2 border-primary/80 bg-base-100/90 backdrop-blur-md">
         <nav class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
             <a href="{% url 'home' %}" class="flex items-center gap-3 group">
-                <span class="h-7 w-7 rounded-full swatch-strip ring-1 ring-primary/20"></span>
-                <span class="ink-serif text-2xl leading-none">YourSaaS</span>
+                <span class="h-8 w-8 rounded-full swatch-strip ring-2 ring-primary/80 group-hover:rotate-12 transition-transform"></span>
+                <span class="ink-serif text-2xl leading-none">YourSaaS<span class="text-secondary">!</span></span>
             </a>
 
-            <div class="hidden md:flex items-center gap-1 rounded-full border hairline bg-base-200/60 p-1">
-                <a href="{% url 'billing:pricing' %}" class="px-4 py-1.5 rounded-full text-sm font-medium hover:bg-base-100 transition-colors">Pricing</a>
+            <div class="hidden md:flex items-center gap-2">
+                <a href="{% url 'billing:pricing' %}" class="px-4 py-1.5 rounded-full text-sm font-semibold hover:bg-accent/70 transition-colors">Pricing</a>
                 {% if user.is_authenticated %}
-                <a href="{% url 'dashboard' %}" class="px-4 py-1.5 rounded-full text-sm font-medium hover:bg-base-100 transition-colors">Dashboard</a>
+                <a href="{% url 'dashboard' %}" class="px-4 py-1.5 rounded-full text-sm font-semibold hover:bg-accent/70 transition-colors">Dashboard</a>
                 {% endif %}
             </div>
 
             <div class="flex items-center gap-2">
                 {% if user.is_authenticated %}
                 <div class="dropdown dropdown-end">
-                    <div tabindex="0" role="button" class="w-9 h-9 rounded-full overflow-hidden ring-1 ring-primary/25 cursor-pointer">
+                    <div tabindex="0" role="button" class="w-9 h-9 rounded-full overflow-hidden ring-2 ring-primary/60 cursor-pointer">
                         <img alt="User avatar" src="https://ui-avatars.com/api/?name={{ user.username|urlencode }}&background=113e53&color=fbf5ec" />
                     </div>
-                    <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-xl bg-base-100 border hairline rounded-2xl w-48">
+                    <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-xl bg-base-100 border-2 border-primary rounded-2xl w-48">
                         <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
                         <li><a href="{% url 'billing:manage' %}">My plan</a></li>
                         <li><a href="{% url 'account_logout' %}">Log out</a></li>
                     </ul>
                 </div>
                 {% else %}
-                <a href="{% url 'account_login' %}" class="px-4 py-2 text-sm font-medium hover:text-secondary transition-colors">Log in</a>
-                <a href="{% url 'billing:pricing' %}" class="btn btn-primary btn-sm rounded-full px-5">Get started</a>
+                <a href="{% url 'account_login' %}" class="px-4 py-2 text-sm font-semibold hover:text-secondary transition-colors">Log in</a>
+                <a href="{% url 'billing:pricing' %}" class="btn btn-primary btn-sm rounded-full px-5 border-2 border-primary shadow-[3px_3px_0_0_#F1626B] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0_0_#F1626B] transition-all">Take a look</a>
                 {% endif %}
 
                 <div class="dropdown dropdown-end md:hidden">
                     <div tabindex="0" role="button" class="btn btn-ghost btn-sm btn-square">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M4 12h16M4 17h16" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16" />
                         </svg>
                     </div>
-                    <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-xl bg-base-100 border hairline rounded-2xl w-56">
+                    <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-xl bg-base-100 border-2 border-primary rounded-2xl w-56">
                         <li><a href="{% url 'billing:pricing' %}">Pricing</a></li>
                         {% if user.is_authenticated %}
                         <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
@@ -88,9 +96,9 @@
         <div class="max-w-6xl mx-auto px-6 pt-8">
             {% if payment_failed %}
             <div class="mb-8">
-                <div class="rounded-2xl border border-warning/40 bg-warning/15 px-5 py-4 text-sm">
+                <div class="rounded-2xl border-2 border-primary bg-warning/30 px-5 py-4 text-sm brutal-pink">
                     Your last payment failed. Update your billing details in
-                    <a href="{% url 'billing:manage' %}" class="link font-medium">Manage billing</a> to keep your subscription.
+                    <a href="{% url 'billing:manage' %}" class="link font-bold">Manage billing</a> to keep your subscription.
                 </div>
             </div>
             {% endif %}
@@ -98,7 +106,7 @@
             {% if messages %}
             <div class="mb-8 space-y-3">
                 {% for message in messages %}
-                <div class="rounded-2xl border hairline bg-base-200 px-5 py-3 text-sm">{{ message }}</div>
+                <div class="rounded-2xl border-2 border-primary bg-accent/60 px-5 py-3 text-sm font-medium">{{ message }}</div>
                 {% endfor %}
             </div>
             {% endif %}
@@ -108,25 +116,25 @@
     </main>
 
     <!-- Footer -->
-    <footer class="mt-24 bg-neutral text-neutral-content">
+    <footer class="mt-24 bg-neutral text-neutral-content border-t-4 border-secondary">
         <div class="max-w-6xl mx-auto px-6 py-14">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-10">
                 <div>
-                    <div class="h-7 w-7 rounded-full swatch-strip mb-5"></div>
-                    <p class="ink-serif text-3xl leading-tight max-w-sm">
-                        Simple software,<br>thoughtfully made.
+                    <div class="h-8 w-8 rounded-full swatch-strip mb-5 rotate-12"></div>
+                    <p class="ink-serif text-3xl md:text-4xl leading-tight max-w-md">
+                        Simple software.<br><span class="italic text-accent">Questionable jokes.</span>
                     </p>
                 </div>
-                <nav class="flex flex-wrap gap-x-8 gap-y-2 text-sm text-neutral-content/70">
-                    <a href="{% url 'home' %}" class="hover:text-accent transition-colors">Home</a>
-                    <a href="{% url 'billing:pricing' %}" class="hover:text-accent transition-colors">Pricing</a>
-                    <a href="{% url 'terms' %}" class="hover:text-accent transition-colors">Terms</a>
-                    <a href="{% url 'privacy' %}" class="hover:text-accent transition-colors">Privacy</a>
+                <nav class="flex flex-wrap gap-x-8 gap-y-2 text-sm text-neutral-content/75 font-medium">
+                    <a href="{% url 'home' %}" class="hover:text-secondary transition-colors">Home</a>
+                    <a href="{% url 'billing:pricing' %}" class="hover:text-secondary transition-colors">Pricing</a>
+                    <a href="{% url 'terms' %}" class="hover:text-secondary transition-colors">Terms</a>
+                    <a href="{% url 'privacy' %}" class="hover:text-secondary transition-colors">Privacy</a>
                 </nav>
             </div>
             <div class="mt-12 pt-6 border-t border-neutral-content/15 flex flex-col sm:flex-row justify-between gap-2 text-xs text-neutral-content/50">
-                <span>© {% now "Y" %} YourSaaS</span>
-                <span>Made with care.</span>
+                <span>© {% now "Y" %} YourSaaS — all rights reserved, most jokes too</span>
+                <span class="hand text-base text-accent/80">made with care &amp; questionable decisions</span>
             </div>
         </div>
     </footer>

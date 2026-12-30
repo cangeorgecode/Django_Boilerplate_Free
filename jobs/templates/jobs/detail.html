@@ -4,23 +4,24 @@
 <section class="relative overflow-hidden">
   <div class="blob bg-secondary/40 -top-10 right-0 h-64 w-64"></div>
   <div class="relative max-w-3xl mx-auto px-6 py-14">
-    <div class="flex items-end justify-between mb-10">
+    <div class="flex items-end justify-between mb-10 flex-wrap gap-4">
       <div>
-        <p class="eyebrow text-secondary">Job</p>
-        <h1 class="ink-serif text-4xl mt-3">Job #{{ job.id }}</h1>
+        <span class="sticker mb-4">the main character</span>
+        <h1 class="ink-serif text-4xl md:text-5xl mt-4">Job #{{ job.id }}</h1>
       </div>
-      <a href="{% url 'jobs:list' %}" class="btn btn-ghost btn-sm rounded-full">Back to list</a>
+      <a href="{% url 'jobs:list' %}" class="btn btn-ghost btn-sm rounded-full border-2 border-primary">Back to list</a>
     </div>
-    <div class="rounded-[1.75rem] border hairline bg-base-200/70 p-8 mb-6">
-      <div class="flex items-center gap-4">
-        {% if job.status == 'done' %}<span class="rounded-full bg-success/15 text-success text-sm font-semibold px-4 py-1">done</span>
-        {% elif job.status == 'failed' %}<span class="rounded-full bg-error/15 text-error text-sm font-semibold px-4 py-1">failed</span>
-        {% else %}<span class="rounded-full bg-accent text-accent-content text-sm font-semibold px-4 py-1">{{ job.status }}</span>{% endif %}
-        {% if job.input_file %}<span class="text-sm text-base-content/65">{{ job.input_file.display_name }}</span>{% endif %}
+    <div class="rounded-[1.75rem] border-2 border-primary bg-base-100 p-8 mb-6 brutal">
+      <div class="flex items-center gap-4 flex-wrap">
+        {% if job.status == 'done' %}<span class="rounded-full bg-success/20 text-success text-sm font-bold px-4 py-1 border border-success/40">done</span>
+        {% elif job.status == 'failed' %}<span class="rounded-full bg-error/20 text-error text-sm font-bold px-4 py-1 border border-error/40">failed</span>
+        {% else %}<span class="rounded-full bg-accent text-accent-content text-sm font-bold px-4 py-1 border border-primary/30">{{ job.status }}</span>{% endif %}
+        {% if job.input_file %}<span class="text-sm text-base-content/70">{{ job.input_file.display_name }}</span>{% endif %}
       </div>
-      {% if job.error %}<p class="text-error mt-3">{{ job.error }}</p>{% endif %}
+      {% if job.error %}<p class="text-error mt-3 font-medium">{{ job.error }}</p>{% endif %}
+      {% if job.status == 'done' %}<p class="hand text-xl text-secondary mt-4">^ look at it. done. beautiful.</p>{% endif %}
     </div>
-    <a href="{% url 'jobs:detail' job.id %}" class="btn btn-outline rounded-full btn-sm px-5">Refresh</a>
+    <a href="{% url 'jobs:detail' job.id %}" class="btn btn-outline rounded-full btn-sm px-5 border-2 border-primary">Refresh</a>
   </div>
 </section>
 {% endblock content %}
