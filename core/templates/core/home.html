@@ -277,15 +277,17 @@
 </section>
 
 <section class="max-w-6xl mx-auto px-6 pb-24">
-  <div class="relative overflow-hidden rounded-[2rem] bg-primary text-primary-content px-8 py-12 md:px-14 md:py-16 border-2 border-primary shadow-[8px_8px_0_0_#e0745e]">
+  <div class="relative overflow-hidden rounded-[2rem] bg-primary text-primary-content px-7 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-16 border-2 border-primary shadow-[8px_8px_0_0_#e0745e]">
     <div class="blob bg-accent/30 -bottom-24 -right-16 h-72 w-72"></div>
-    <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-8">
-      <div>
+    <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+      <div class="min-w-0">
         <p class="eyebrow text-accent mb-3">Ready when you are</p>
-        <h2 class="ink-serif text-3xl md:text-4xl leading-tight max-w-lg">Start with the plan that fits the work.</h2>
+        <h2 class="ink-serif text-3xl md:text-4xl leading-tight">Start with the plan that fits the work.</h2>
       </div>
-      <img src="{% static 'img/doodle-rocket.svg' %}" alt="" class="w-24 md:w-28 -rotate-12 hidden sm:block wobble">
-      <a href="{% url 'billing:pricing' %}" class="btn btn-secondary btn-lg rounded-full px-8 shrink-0 border-2 border-primary-content/20 shadow-[4px_4px_0_0_#f4b13b] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#f4b13b] transition-all">See the plans</a>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-6 lg:shrink-0">
+        <img src="{% static 'img/doodle-rocket.svg' %}" alt="" class="w-20 lg:w-24 -rotate-12 hidden lg:block wobble">
+        <a href="{% url 'billing:pricing' %}" class="btn btn-secondary btn-lg rounded-full px-8 w-full sm:w-auto border-2 border-primary-content/20 shadow-[4px_4px_0_0_#f4b13b] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#f4b13b] transition-all">See the plans</a>
+      </div>
     </div>
   </div>
 </section>
