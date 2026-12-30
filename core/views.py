@@ -44,6 +44,14 @@ def privacy(request):
     return render(request, 'core/privacy.html')
 
 
+def resources(request):
+    return render(request, 'core/resources.html')
+
+
+def about(request):
+    return render(request, 'core/about.html')
+
+
 def ai_prompt(request):
     return render(request, 'core/ai_prompt.html')
 

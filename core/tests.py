@@ -119,6 +119,13 @@ class SeoTests(TestCase):
         self.assertEqual(len(titles), 3)
         self.assertEqual(len(descriptions), 3)
 
+    def test_resources_and_about_pages(self):
+        for name in ("resources", "about"):
+            response = Client().get(reverse(name))
+            self.assertEqual(response.status_code, 200, name)
+            self.assertIn(b'name="robots" content="index, follow"', response.content, name)
+            self.assertIn(b"<h1", response.content, name)
+
     def test_sitemap_lists_public_pages(self):
         response = Client().get("/sitemap.xml")
         self.assertEqual(response.status_code, 200)
@@ -126,6 +133,8 @@ class SeoTests(TestCase):
         self.assertIn("https://example.com/", body)
         self.assertIn("https://example.com/terms/", body)
         self.assertIn("https://example.com/privacy/", body)
+        self.assertIn("https://example.com/resources/", body)
+        self.assertIn("https://example.com/about/", body)
         self.assertNotIn("/dashboard/", body)
 
     def test_robots_txt(self):

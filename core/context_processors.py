@@ -17,6 +17,14 @@ PUBLIC_PAGES = {
         f"Privacy Policy — {SITE_NAME}",
         f"How {SITE_NAME} handles your personal data.",
     ),
+    "resources": (
+        f"Resources — {SITE_NAME}",
+        f"Links worth bookmarking for solo Django developers: docs, billing, storage and queues.",
+    ),
+    "about": (
+        f"About — {SITE_NAME}",
+        f"Who made {SITE_NAME} and why a Django boilerplate for solo SaaS developers.",
+    ),
 }
 
 

@@ -47,10 +47,13 @@
                 <span class="ink-serif text-2xl leading-none">DJ Boilerplate<span class="text-secondary">!</span></span>
             </a>
 
-            <div class="hidden md:flex items-center gap-2">
-                <a href="{% url 'billing:pricing' %}" class="px-4 py-1.5 rounded-full text-sm font-semibold hover:bg-accent/70 transition-colors">Pricing</a>
+            <div class="hidden md:flex items-center gap-1">
+                <a href="{% url 'billing:pricing' %}" class="px-3 py-1.5 rounded-full text-sm font-semibold hover:bg-accent/70 transition-colors">Pricing</a>
+                <a href="{% url 'resources' %}" class="px-3 py-1.5 rounded-full text-sm font-semibold hover:bg-accent/70 transition-colors">Resources</a>
+                <a href="{% url 'ai_prompt' %}" class="px-3 py-1.5 rounded-full text-sm font-semibold hover:bg-accent/70 transition-colors">AI Prompt</a>
+                <a href="{% url 'about' %}" class="px-3 py-1.5 rounded-full text-sm font-semibold hover:bg-accent/70 transition-colors">About</a>
                 {% if user.is_authenticated %}
-                <a href="{% url 'dashboard' %}" class="px-4 py-1.5 rounded-full text-sm font-semibold hover:bg-accent/70 transition-colors">Dashboard</a>
+                <a href="{% url 'dashboard' %}" class="px-3 py-1.5 rounded-full text-sm font-semibold hover:bg-accent/70 transition-colors">Dashboard</a>
                 {% endif %}
             </div>
 
@@ -79,6 +82,9 @@
                     </div>
                     <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-xl bg-base-100 border-2 border-primary rounded-2xl w-56">
                         <li><a href="{% url 'billing:pricing' %}">Pricing</a></li>
+                        <li><a href="{% url 'resources' %}">Resources</a></li>
+                        <li><a href="{% url 'ai_prompt' %}">AI Prompt</a></li>
+                        <li><a href="{% url 'about' %}">About</a></li>
                         {% if user.is_authenticated %}
                         <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
                         <li><a href="{% url 'billing:manage' %}">My plan</a></li>
@@ -128,6 +134,8 @@
                 <nav class="flex flex-wrap gap-x-8 gap-y-2 text-sm text-neutral-content/75 font-medium">
                     <a href="{% url 'home' %}" class="hover:text-secondary transition-colors">Home</a>
                     <a href="{% url 'billing:pricing' %}" class="hover:text-secondary transition-colors">Pricing</a>
+                    <a href="{% url 'resources' %}" class="hover:text-secondary transition-colors">Resources</a>
+                    <a href="{% url 'about' %}" class="hover:text-secondary transition-colors">About</a>
                     <a href="{% url 'terms' %}" class="hover:text-secondary transition-colors">Terms</a>
                     <a href="{% url 'privacy' %}" class="hover:text-secondary transition-colors">Privacy</a>
                 </nav>

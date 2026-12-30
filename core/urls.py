@@ -7,6 +7,8 @@ urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
     path('terms/', views.terms, name='terms'),
     path('privacy/', views.privacy, name='privacy'),
+    path('resources/', views.resources, name='resources'),
+    path('about/', views.about, name='about'),
     path('ai-prompt/', views.ai_prompt, name='ai_prompt'),
     path('robots.txt', views.robots_txt, name='robots_txt'),
 ]

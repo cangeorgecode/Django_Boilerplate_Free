@@ -1,0 +1,58 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<section class="relative overflow-hidden">
+  <div class="blob bg-accent/70 -top-10 right-0 h-72 w-72"></div>
+  <div class="relative max-w-4xl mx-auto px-6 py-14">
+    <span class="sticker sticker--sand mb-6">tab: resources</span>
+    <h1 class="ink-serif text-4xl md:text-5xl mt-4 mb-3">Things worth bookmarking.</h1>
+    <p class="text-base-content/75 max-w-2xl mb-10">
+      Short list, no affiliate links. The docs you'll actually open while building
+      a Django SaaS solo.
+    </p>
+
+    <div class="grid sm:grid-cols-2 gap-6">
+      <a href="https://github.com/cangeorgecode/Django_Boilerplate_Free" target="_blank" rel="noopener" class="brutal rounded-[1.5rem] bg-primary text-primary-content p-6 block">
+        <span class="eyebrow text-accent">this project</span>
+        <h2 class="ink-serif text-xl mt-2">The GitHub repo</h2>
+        <p class="text-sm text-primary-content/75 mt-2">Source code, issues and the paid version.</p>
+      </a>
+      <a href="https://www.reddit.com/r/django/comments/1j9jyc4/13_months_into_django_built_a_boilerplate_to_share/" target="_blank" rel="noopener" class="brutal rounded-[1.5rem] bg-accent/70 p-6 block">
+        <span class="eyebrow text-secondary">this project</span>
+        <h2 class="ink-serif text-xl mt-2">The r/django thread</h2>
+        <p class="text-sm text-base-content/75 mt-2">Where the boilerplate was first shared and discussed.</p>
+      </a>
+      <a href="https://docs.djangoproject.com/en/stable/" target="_blank" rel="noopener" class="brutal rounded-[1.5rem] bg-base-100 p-6 block">
+        <span class="eyebrow text-secondary">django</span>
+        <h2 class="ink-serif text-xl mt-2">Django docs</h2>
+        <p class="text-sm text-base-content/75 mt-2">Models, views, middleware, settings, management commands.</p>
+      </a>
+      <a href="https://docs.allauth.org/en/latest/" target="_blank" rel="noopener" class="brutal rounded-[1.5rem] bg-base-100 p-6 block">
+        <span class="eyebrow text-secondary">auth</span>
+        <h2 class="ink-serif text-xl mt-2">django-allauth docs</h2>
+        <p class="text-sm text-base-content/75 mt-2">Social providers, settings-based apps, templates.</p>
+      </a>
+      <a href="https://docs.stripe.com/billing/subscriptions/overview" target="_blank" rel="noopener" class="brutal rounded-[1.5rem] bg-base-100 p-6 block">
+        <span class="eyebrow text-secondary">billing</span>
+        <h2 class="ink-serif text-xl mt-2">Stripe subscriptions</h2>
+        <p class="text-sm text-base-content/75 mt-2">Checkout, Customer Portal, webhook events and statuses.</p>
+      </a>
+      <a href="https://docs.celeryq.dev/en/stable/" target="_blank" rel="noopener" class="brutal rounded-[1.5rem] bg-base-100 p-6 block">
+        <span class="eyebrow text-secondary">jobs</span>
+        <h2 class="ink-serif text-xl mt-2">Celery docs</h2>
+        <p class="text-sm text-base-content/75 mt-2">Tasks, retries, routing, Beat scheduled tasks.</p>
+      </a>
+      <a href="https://developers.cloudflare.com/r2/" target="_blank" rel="noopener" class="brutal rounded-[1.5rem] bg-base-100 p-6 block">
+        <span class="eyebrow text-secondary">files</span>
+        <h2 class="ink-serif text-xl mt-2">Cloudflare R2 docs</h2>
+        <p class="text-sm text-base-content/75 mt-2">Buckets, API tokens, presigned URLs and CORS.</p>
+      </a>
+      <a href="https://tailwindcss.com/docs" target="_blank" rel="noopener" class="brutal rounded-[1.5rem] bg-base-100 p-6 block">
+        <span class="eyebrow text-secondary">frontend</span>
+        <h2 class="ink-serif text-xl mt-2">Tailwind CSS docs</h2>
+        <p class="text-sm text-base-content/75 mt-2">Utility classes and the v4 CSS-first configuration.</p>
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock content %}

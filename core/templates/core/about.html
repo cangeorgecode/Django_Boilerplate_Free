@@ -1,0 +1,41 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<section class="relative overflow-hidden">
+  <div class="blob bg-secondary/50 -top-10 -left-10 h-64 w-64"></div>
+  <div class="relative max-w-3xl mx-auto px-6 py-14">
+    <span class="sticker sticker--coral mb-6">tab: about</span>
+    <h1 class="ink-serif text-4xl md:text-5xl mt-4 mb-6">Why this exists.</h1>
+
+    <div class="rounded-[1.75rem] border-2 border-primary bg-base-100 p-8 brutal space-y-4 text-base-content/80 leading-relaxed">
+      <p>
+        I spent 13 months building with Django and kept writing the same setup
+        for every project: social login, Stripe subscriptions, a job queue, file
+        uploads, security settings, SEO.
+      </p>
+      <p>
+        So I turned it into a boilerplate and shared it on
+        <a class="link font-bold" href="https://www.reddit.com/r/django/comments/1j9jyc4/13_months_into_django_built_a_boilerplate_to_share/" target="_blank" rel="noopener">r/django</a>.
+        This is the lean version: only the parts that were actually useful,
+        nothing left in to delete.
+      </p>
+      <p>
+        It's built for solo developers who want to start on the product instead
+        of the plumbing. The
+        <a class="link font-bold" href="https://github.com/cangeorgecode/Django_Boilerplate_Free" target="_blank" rel="noopener">source is on GitHub</a>.
+      </p>
+    </div>
+
+    <div class="mt-8 grid sm:grid-cols-2 gap-4 text-sm">
+      <div class="rounded-2xl border-2 border-primary bg-accent/50 p-5">
+        <p class="eyebrow text-secondary">contact</p>
+        <p class="mt-1 font-bold"><a class="link" href="mailto:hello@example.com">hello@example.com</a></p>
+      </div>
+      <div class="rounded-2xl border-2 border-primary bg-base-200/70 p-5">
+        <p class="eyebrow text-secondary">elsewhere</p>
+        <p class="mt-1"><a class="link font-bold" href="https://github.com/cangeorgecode" target="_blank" rel="noopener">github.com/cangeorgecode</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock content %}

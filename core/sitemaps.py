@@ -16,7 +16,7 @@ class PublicPagesSitemap(Sitemap):
         return super().get_urls(page=page, site=site, protocol=parsed.scheme)
 
     def items(self):
-        return ["home", "terms", "privacy"]
+        return ["home", "terms", "privacy", "resources", "about"]
 
     def location(self, item):
         return reverse(item)
