@@ -25,7 +25,7 @@
     </p>
 
     <div class="mt-10 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-      <a href="{% url 'billing:pricing' %}" class="btn btn-primary btn-lg rounded-full px-8 border-2 border-primary shadow-[5px_5px_0_0_#F1626B] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_0_#F1626B] transition-all">Yeah, show me plans</a>
+      <a href="{% url 'billing:pricing' %}" class="btn btn-primary btn-lg rounded-full px-8 border-2 border-primary shadow-[5px_5px_0_0_#e0745e] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_0_#e0745e] transition-all">Yeah, show me plans</a>
       {% if not user.is_authenticated %}
       <a href="{% url 'account_login' %}" class="btn btn-ghost btn-lg rounded-full px-8 border-2 border-primary">Log in, I guess</a>
       {% endif %}
@@ -61,14 +61,14 @@
 </section>
 
 <section class="max-w-6xl mx-auto px-6 py-24">
-  <div class="relative overflow-hidden rounded-[2rem] bg-primary text-primary-content px-8 py-14 md:px-16 md:py-20 border-2 border-primary shadow-[8px_8px_0_0_#F1626B]">
+  <div class="relative overflow-hidden rounded-[2rem] bg-primary text-primary-content px-8 py-14 md:px-16 md:py-20 border-2 border-primary shadow-[8px_8px_0_0_#e0745e]">
     <div class="blob bg-accent/30 -bottom-24 -right-16 h-72 w-72"></div>
     <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-8">
       <div>
         <p class="eyebrow text-accent mb-4">Stop scrolling, start clicking</p>
         <h2 class="ink-serif text-3xl md:text-4xl leading-tight max-w-lg">Start with the plan that fits the work you actually have.</h2>
       </div>
-      <a href="{% url 'billing:pricing' %}" class="btn btn-secondary btn-lg rounded-full px-8 shrink-0 border-2 border-primary-content/20 shadow-[4px_4px_0_0_#EFC18F] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#EFC18F] transition-all">Fine, show me pricing</a>
+      <a href="{% url 'billing:pricing' %}" class="btn btn-secondary btn-lg rounded-full px-8 shrink-0 border-2 border-primary-content/20 shadow-[4px_4px_0_0_#f4b13b] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#f4b13b] transition-all">Fine, show me pricing</a>
     </div>
   </div>
 </section>

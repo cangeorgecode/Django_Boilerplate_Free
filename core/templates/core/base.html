@@ -58,7 +58,7 @@
                 {% if user.is_authenticated %}
                 <div class="dropdown dropdown-end">
                     <div tabindex="0" role="button" class="w-9 h-9 rounded-full overflow-hidden ring-2 ring-primary/60 cursor-pointer">
-                        <img alt="User avatar" src="https://ui-avatars.com/api/?name={{ user.username|urlencode }}&background=113e53&color=fbf5ec" />
+                        <img alt="User avatar" src="https://ui-avatars.com/api/?name={{ user.username|urlencode }}&background=0f3d3a&color=f2e6d6" />
                     </div>
                     <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-xl bg-base-100 border-2 border-primary rounded-2xl w-48">
                         <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
@@ -68,7 +68,7 @@
                 </div>
                 {% else %}
                 <a href="{% url 'account_login' %}" class="px-4 py-2 text-sm font-semibold hover:text-secondary transition-colors">Log in</a>
-                <a href="{% url 'billing:pricing' %}" class="btn btn-primary btn-sm rounded-full px-5 border-2 border-primary shadow-[3px_3px_0_0_#F1626B] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0_0_#F1626B] transition-all">Take a look</a>
+                <a href="{% url 'billing:pricing' %}" class="btn btn-primary btn-sm rounded-full px-5 border-2 border-primary shadow-[3px_3px_0_0_#e0745e] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0_0_#e0745e] transition-all">Take a look</a>
                 {% endif %}
 
                 <div class="dropdown dropdown-end md:hidden">

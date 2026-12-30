@@ -9,7 +9,7 @@
         <span class="sticker mb-4">the queue of destiny</span>
         <h1 class="ink-serif text-4xl md:text-5xl mt-4">Your jobs</h1>
       </div>
-      <a href="{% url 'jobs:create' %}" class="btn btn-primary rounded-full px-6 border-2 border-primary shadow-[4px_4px_0_0_#F1626B] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#F1626B] transition-all">New job</a>
+      <a href="{% url 'jobs:create' %}" class="btn btn-primary rounded-full px-6 border-2 border-primary shadow-[4px_4px_0_0_#e0745e] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#e0745e] transition-all">New job</a>
     </div>
     {% if jobs %}
     <div class="overflow-x-auto rounded-[1.75rem] border-2 border-primary bg-base-100 brutal">
@@ -32,7 +32,7 @@
       </table>
     </div>
     {% else %}
-    <div class="rounded-[1.75rem] bg-primary text-primary-content p-12 text-center border-2 border-primary shadow-[8px_8px_0_0_#F1626B]">
+    <div class="rounded-[1.75rem] bg-primary text-primary-content p-12 text-center border-2 border-primary shadow-[8px_8px_0_0_#e0745e]">
       <p class="ink-serif text-3xl mb-2">Nothing here yet.</p>
       <p class="text-primary-content/70 mb-6">Suspiciously empty. Go make something.</p>
       <a href="{% url 'jobs:create' %}" class="btn btn-secondary rounded-full px-7 border-2 border-primary-content/20">Create your first job</a>

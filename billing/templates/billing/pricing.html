@@ -20,7 +20,7 @@
   <div class="relative max-w-6xl mx-auto px-6 pb-16">
     <div class="grid md:grid-cols-3 gap-8 items-stretch">
       {% for plan in plan_cards %}
-      <div class="rounded-[1.75rem] p-8 flex flex-col border-2 border-primary {% if plan.badge %}bg-primary text-primary-content md:-rotate-1 md:scale-[1.02] shadow-[8px_8px_0_0_#F1626B]{% else %}bg-base-100 shadow-[6px_6px_0_0_#113E53] hover:-translate-y-1 transition-transform{% endif %}">
+      <div class="rounded-[1.75rem] p-8 flex flex-col border-2 border-primary {% if plan.badge %}bg-primary text-primary-content md:-rotate-1 md:scale-[1.02] shadow-[8px_8px_0_0_#e0745e]{% else %}bg-base-100 shadow-[6px_6px_0_0_#0f3d3a] hover:-translate-y-1 transition-transform{% endif %}">
         <div class="flex items-center justify-between">
           <h3 class="ink-serif text-2xl">{{ plan.name }}</h3>
           {% if plan.badge %}
