@@ -191,3 +191,6 @@ Thumbs.db
 # End of https://www.toptal.com/developers/gitignore/api/django
 # Local dev database backups
 db.sqlite3.*.bak
+
+# Internal planning docs
+django-boilerplate-revision-prd.md
