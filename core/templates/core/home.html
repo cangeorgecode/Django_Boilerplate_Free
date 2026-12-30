@@ -1,308 +1,141 @@
 {% extends 'core/base.html' %}
+{% load static %}
 {% block content %}
 
 <section class="relative overflow-hidden">
   <div class="blob bg-secondary/60 -top-16 -left-24 h-80 w-80"></div>
   <div class="blob bg-accent/80 top-10 right-0 h-96 w-96"></div>
-  <div class="blob bg-primary/25 bottom-0 left-1/3 h-72 w-72"></div>
 
-  <div class="relative max-w-6xl mx-auto px-6 pt-16 pb-20 md:pt-24 md:pb-28">
-    <div class="flex flex-wrap gap-3 mb-8">
-      <span class="sticker">django boilerplate for solo saas</span>
-      <span class="sticker sticker--coral">100% plumbed</span>
-      <span class="sticker sticker--sand">0% your idea yet</span>
+  <div class="relative max-w-6xl mx-auto px-6 pt-16 pb-20 md:pt-20 md:pb-24">
+    <div class="grid lg:grid-cols-2 gap-10 items-center">
+      <div>
+        <span class="sticker sticker--coral mb-6">DJ Boilerplate</span>
+        <h1 class="ink-serif text-5xl md:text-7xl leading-[0.95]">
+          Boring stuff?<br>
+          <span class="italic font-normal squiggle">Already done!</span>
+        </h1>
+        <p class="hand text-2xl md:text-3xl text-secondary mt-6 -rotate-1">
+          go make your thing now. we did the homework.
+        </p>
+
+        <div class="mt-10 flex flex-wrap items-center gap-4">
+          <a href="{% url 'billing:pricing' %}" class="btn btn-primary btn-lg rounded-full px-8 border-2 border-primary shadow-[5px_5px_0_0_#e0745e] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_0_#e0745e] transition-all">Gimme</a>
+          <a href="#stuff" class="btn btn-ghost btn-lg rounded-full px-8 border-2 border-primary">Peek inside</a>
+        </div>
+      </div>
+
+      <div class="relative flex justify-center">
+        <img src="{% static 'img/doodle-rocket.svg' %}" alt="" class="w-64 md:w-80 wobble -rotate-6 drop-shadow-[6px_6px_0_rgba(15,61,58,0.25)]">
+        <img src="{% static 'img/doodle-star.svg' %}" alt="" class="absolute -top-2 right-4 w-16 md:w-20 rotate-12">
+        <img src="{% static 'img/doodle-cloud.svg' %}" alt="" class="absolute -bottom-2 left-0 w-24 md:w-28 -rotate-6">
+      </div>
     </div>
 
-    <h1 class="ink-serif text-5xl md:text-7xl leading-[0.95] max-w-4xl">
-      Ship the product,<br>
-      <span class="italic font-normal text-primary/85 squiggle">not the plumbing.</span>
-      <span class="hand block text-3xl md:text-4xl text-secondary mt-4">your idea is still missing, but the boring parts are done.</span>
-    </h1>
-
-    <p class="mt-8 text-lg md:text-xl text-base-content/70 max-w-2xl leading-relaxed">
-      DJ Boilerplate is a Django starter for solo developers: Google sign-in,
-      Stripe subscriptions, background jobs, private file uploads, a security
-      baseline, SEO and tests — already wired together and already passing.
-    </p>
-
-    <div class="mt-10 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-      <a href="{% url 'billing:pricing' %}" class="btn btn-primary btn-lg rounded-full px-8 border-2 border-primary shadow-[5px_5px_0_0_#e0745e] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_0_#e0745e] transition-all">Get the boilerplate</a>
-      <a href="#inside" class="btn btn-ghost btn-lg rounded-full px-8 border-2 border-primary">See what's inside</a>
-    </div>
-
-    <div class="mt-12 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm font-semibold text-base-content/70">
-      <span>Django 6</span>
-      <span class="text-secondary">✦</span>
-      <span>Stripe subscriptions</span>
-      <span class="text-secondary">✦</span>
-      <span>Celery + Redis</span>
-      <span class="text-secondary">✦</span>
-      <span>Cloudflare R2</span>
-      <span class="text-secondary">✦</span>
-      <span>Tailwind + HTMX</span>
-      <span class="text-secondary">✦</span>
-      <span>70 tests</span>
+    <div class="mt-12 flex flex-wrap items-center gap-x-8 gap-y-2 text-sm font-bold text-base-content/70">
+      <span>Django 6</span><span class="text-secondary">✦</span>
+      <span>Stripe</span><span class="text-secondary">✦</span>
+      <span>Celery</span><span class="text-secondary">✦</span>
+      <span>Uploads</span><span class="text-secondary">✦</span>
+      <span>70 tests</span><span class="text-secondary">✦</span>
+      <span class="hand text-xl text-secondary">no yapping</span>
     </div>
   </div>
 </section>
 
-<section class="border-y-2 border-primary bg-base-200/70">
+<section id="stuff" class="border-y-2 border-primary bg-base-200/70">
   <div class="max-w-6xl mx-auto px-6 py-16">
-    <div class="grid md:grid-cols-3 gap-8">
-      <div class="md:col-span-1">
-        <span class="sticker sticker--coral mb-4">the pitch</span>
-        <h2 class="ink-serif text-3xl md:text-4xl leading-tight mt-2">
-          You did not start a business to configure Redis.
-        </h2>
+    <div class="flex items-end justify-between flex-wrap gap-4 mb-10">
+      <h2 class="ink-serif text-4xl md:text-5xl">Look, free toys!</h2>
+      <img src="{% static 'img/doodle-blob.svg' %}" alt="" class="w-16 hidden sm:block wobble">
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="brutal rounded-[1.5rem] bg-base-100 p-6">
+        <img src="{% static 'img/doodle-shield.svg' %}" alt="" class="w-14 mb-3 -rotate-3">
+        <h3 class="ink-serif text-xl">Login</h3>
+        <p class="text-base-content/70 mt-1">Google. Done.</p>
       </div>
-      <div class="md:col-span-2 grid sm:grid-cols-3 gap-6">
-        <div>
-          <p class="hand text-2xl text-secondary">weekend one</p>
-          <p class="mt-1 font-bold">Setting up auth</p>
-          <p class="text-sm text-base-content/70 mt-1">Social providers, templates, redirect URLs.</p>
-        </div>
-        <div>
-          <p class="hand text-2xl text-secondary">weekend two</p>
-          <p class="mt-1 font-bold">Stripe webhooks</p>
-          <p class="text-sm text-base-content/70 mt-1">Signature checks, replays, edge cases.</p>
-        </div>
-        <div>
-          <p class="hand text-2xl text-secondary">weekend three</p>
-          <p class="mt-1 font-bold">Uploads &amp; jobs</p>
-          <p class="text-sm text-base-content/70 mt-1">Presigned URLs, queues, retries, cleanup.</p>
-        </div>
+      <div class="brutal rounded-[1.5rem] bg-base-100 p-6">
+        <img src="{% static 'img/doodle-coin.svg' %}" alt="" class="w-14 mb-3 rotate-3">
+        <h3 class="ink-serif text-xl">Money</h3>
+        <p class="text-base-content/70 mt-1">Stripe goes brrr.</p>
+      </div>
+      <div class="brutal rounded-[1.5rem] bg-base-100 p-6">
+        <img src="{% static 'img/doodle-star.svg' %}" alt="" class="w-14 mb-3 -rotate-6">
+        <h3 class="ink-serif text-xl">Jobs</h3>
+        <p class="text-base-content/70 mt-1">Stuff runs later. Magic!</p>
+      </div>
+      <div class="brutal rounded-[1.5rem] bg-base-100 p-6">
+        <img src="{% static 'img/doodle-cloud.svg' %}" alt="" class="w-16 mb-3 rotate-2">
+        <h3 class="ink-serif text-xl">Files</h3>
+        <p class="text-base-content/70 mt-1">Uploads to the cloud bucket.</p>
+      </div>
+      <div class="brutal rounded-[1.5rem] bg-base-100 p-6">
+        <img src="{% static 'img/doodle-box.svg' %}" alt="" class="w-14 mb-3 -rotate-2">
+        <h3 class="ink-serif text-xl">Safety</h3>
+        <p class="text-base-content/70 mt-1">No oopsies in prod.</p>
+      </div>
+      <div class="brutal rounded-[1.5rem] bg-base-100 p-6">
+        <img src="{% static 'img/doodle-blob.svg' %}" alt="" class="w-14 mb-3 rotate-6">
+        <h3 class="ink-serif text-xl">SEO</h3>
+        <p class="text-base-content/70 mt-1">Google likes you now.</p>
       </div>
     </div>
-    <p class="mt-8 text-base-content/70 max-w-2xl">
-      Every clone of DJ Boilerplate starts after those weekends. One repo, one
-      <span class="hand text-xl text-secondary">pip install</span>, and the boring half of your SaaS is already tested.
-    </p>
   </div>
 </section>
 
-<section id="inside" class="max-w-6xl mx-auto px-6 py-24">
-  <span class="sticker sticker--sand mb-6">what's in the box</span>
-  <h2 class="ink-serif text-4xl md:text-5xl mt-4 mb-4">Every component, actually wired.</h2>
-  <p class="text-base-content/70 max-w-2xl mb-12">
-    No stubs, no "TODO: add billing". Each piece below ships with code, docs and tests.
-  </p>
-
-  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-    <div class="brutal rounded-[1.5rem] bg-base-100 p-7">
-      <span class="text-2xl">🔐</span>
-      <h3 class="ink-serif text-xl mt-4 mb-2">Auth, social only</h3>
-      <p class="text-base-content/70 text-sm leading-relaxed">Google and Meta sign-in via django-allauth. Credentials from env, no DB SocialApp rows, providers with no keys hide themselves.</p>
+<section class="max-w-6xl mx-auto px-6 py-20">
+  <div class="grid md:grid-cols-3 gap-8 items-center">
+    <div class="md:col-span-1">
+      <span class="sticker sticker--sand mb-4">3 steps</span>
+      <h2 class="ink-serif text-4xl leading-tight mt-2">Then you build<br>the fun part.</h2>
     </div>
-    <div class="brutal rounded-[1.5rem] bg-base-100 p-7">
-      <span class="text-2xl">💳</span>
-      <h3 class="ink-serif text-xl mt-4 mb-2">Stripe subscriptions</h3>
-      <p class="text-base-content/70 text-sm leading-relaxed">Three plans, hosted Checkout, Customer Portal, signature-verified idempotent webhooks, one entitlement function on the user.</p>
-    </div>
-    <div class="brutal rounded-[1.5rem] bg-base-100 p-7">
-      <span class="text-2xl">⚙️</span>
-      <h3 class="ink-serif text-xl mt-4 mb-2">Background jobs</h3>
-      <p class="text-base-content/70 text-sm leading-relaxed">Celery + Redis broker, retries with exponential backoff, <code>acks_late</code>, time limits, Beat schedule and one generic example task.</p>
-    </div>
-    <div class="brutal rounded-[1.5rem] bg-base-100 p-7">
-      <span class="text-2xl">📦</span>
-      <h3 class="ink-serif text-xl mt-4 mb-2">Private file uploads</h3>
-      <p class="text-base-content/70 text-sm leading-relaxed">Presigned direct upload to Cloudflare R2, server-side completion check, per-user scoping, storage quota and a daily orphan cleanup task.</p>
-    </div>
-    <div class="brutal rounded-[1.5rem] bg-base-100 p-7">
-      <span class="text-2xl">🛡️</span>
-      <h3 class="ink-serif text-xl mt-4 mb-2">Security baseline</h3>
-      <p class="text-base-content/70 text-sm leading-relaxed">Production config check fails loudly listing missing vars, rate limiting on login and public pages, HSTS, secure cookies, CSRF everywhere.</p>
-    </div>
-    <div class="brutal rounded-[1.5rem] bg-base-100 p-7">
-      <span class="text-2xl">🔎</span>
-      <h3 class="ink-serif text-xl mt-4 mb-2">Technical SEO</h3>
-      <p class="text-base-content/70 text-sm leading-relaxed">Unique titles and meta per public page, canonical, Open Graph, <code>sitemap.xml</code>, <code>robots.txt</code>, noindex on every app page.</p>
-    </div>
-    <div class="brutal rounded-[1.5rem] bg-base-100 p-7">
-      <span class="text-2xl">🎨</span>
-      <h3 class="ink-serif text-xl mt-4 mb-2">Frontend that doesn't suck</h3>
-      <p class="text-base-content/70 text-sm leading-relaxed">Tailwind 4 + daisyUI 5 + HTMX, a custom palette, the cheeky design you are looking at, all as editable templates.</p>
-    </div>
-    <div class="brutal rounded-[1.5rem] bg-base-100 p-7">
-      <span class="text-2xl">📣</span>
-      <h3 class="ink-serif text-xl mt-4 mb-2">Email &amp; error tracking</h3>
-      <p class="text-base-content/70 text-sm leading-relaxed">SMTP pre-wired with a console backend in dev. Sentry initialises from <code>SENTRY_DSN</code> for both Django and Celery.</p>
-    </div>
-    <div class="brutal rounded-[1.5rem] bg-base-100 p-7">
-      <span class="text-2xl">🧪</span>
-      <h3 class="ink-serif text-xl mt-4 mb-2">70 passing tests</h3>
-      <p class="text-base-content/70 text-sm leading-relaxed">Billing entitlements, webhook replay, upload scoping, job retries, SEO, rate limits, production config check. Run them before you break them.</p>
+    <div class="md:col-span-2 grid sm:grid-cols-3 gap-5 text-center">
+      <div class="rounded-[1.5rem] bg-accent/60 border-2 border-primary p-6 -rotate-1">
+        <p class="hand text-3xl text-secondary">1</p>
+        <p class="font-bold mt-1">Clone it</p>
+        <p class="text-sm text-base-content/70">pip install wow</p>
+      </div>
+      <div class="rounded-[1.5rem] bg-base-100 border-2 border-primary p-6 rotate-1">
+        <p class="hand text-3xl text-secondary">2</p>
+        <p class="font-bold mt-1">Paste keys</p>
+        <p class="text-sm text-base-content/70">env vars, no crying</p>
+      </div>
+      <div class="rounded-[1.5rem] bg-secondary text-secondary-content border-2 border-primary p-6 -rotate-1">
+        <p class="hand text-3xl text-accent">3</p>
+        <p class="font-bold mt-1">Go build!</p>
+        <p class="text-sm text-secondary-content/85">your idea here</p>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="border-y-2 border-primary bg-accent/40">
-  <div class="max-w-6xl mx-auto px-6 py-20">
-    <span class="sticker sticker--teal mb-6">why it's for you</span>
-    <h2 class="ink-serif text-4xl md:text-5xl mt-4 mb-12">Built for the one-person company.</h2>
-    <div class="grid md:grid-cols-2 gap-x-12 gap-y-8">
-      <div class="flex gap-4">
-        <span class="hand text-3xl text-secondary shrink-0">01</span>
-        <div>
-          <h3 class="ink-serif text-xl mb-1">From clone to running in one sitting</h3>
-          <p class="text-base-content/75 text-sm leading-relaxed">Pip install, migrate, runserver. Local dev needs no Postgres, no Redis, no accounts — just Python.</p>
-        </div>
-      </div>
-      <div class="flex gap-4">
-        <span class="hand text-3xl text-secondary shrink-0">02</span>
-        <div>
-          <h3 class="ink-serif text-xl mb-1">Nothing to delete before you start</h3>
-          <p class="text-base-content/75 text-sm leading-relaxed">No credits ledger, no second payment gateway, no leftover media pipeline. The repo is only the parts you'll actually use.</p>
-        </div>
-      </div>
-      <div class="flex gap-4">
-        <span class="hand text-3xl text-secondary shrink-0">03</span>
-        <div>
-          <h3 class="ink-serif text-xl mb-1">Fails loudly before your users do</h3>
-          <p class="text-base-content/75 text-sm leading-relaxed">Deploy with a missing env var and the app refuses to boot, listing exactly which variables to set. No silent SQLite in production.</p>
-        </div>
-      </div>
-      <div class="flex gap-4">
-        <span class="hand text-3xl text-secondary shrink-0">04</span>
-        <div>
-          <h3 class="ink-serif text-xl mb-1">The boring parts are already tested</h3>
-          <p class="text-base-content/75 text-sm leading-relaxed">Webhook replays, two-user upload scoping, job retries, rate limits. You focus your tests on your product's own logic.</p>
-        </div>
-      </div>
-      <div class="flex gap-4">
-        <span class="hand text-3xl text-secondary shrink-0">05</span>
-        <div>
-          <h3 class="ink-serif text-xl mb-1">Deploy the way you already deploy</h3>
-          <p class="text-base-content/75 text-sm leading-relaxed">Gunicorn behind nginx on a VPS, with systemd units for web, worker and beat in the docs. No Docker required, no k8s cosplay.</p>
-        </div>
-      </div>
-      <div class="flex gap-4">
-        <span class="hand text-3xl text-secondary shrink-0">06</span>
-        <div>
-          <h3 class="ink-serif text-xl mb-1">One codebase, no mystery magic</h3>
-          <p class="text-base-content/75 text-sm leading-relaxed">Plain Django apps, standard settings, small files. Anything you don't need gets deleted in one commit, not untangled.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="max-w-6xl mx-auto px-6 py-24">
-  <div class="grid lg:grid-cols-2 gap-14 items-center">
+  <div class="max-w-6xl mx-auto px-6 py-16 grid md:grid-cols-2 gap-10 items-center">
     <div>
-      <span class="sticker sticker--coral mb-6">how it works</span>
-      <h2 class="ink-serif text-4xl md:text-5xl mt-4 mb-4">Three steps to a running SaaS.</h2>
-      <p class="text-base-content/70 mb-8">Then you only add the part that is actually your company.</p>
-      <ol class="space-y-5">
-        <li class="flex gap-4">
-          <span class="hand text-3xl text-secondary shrink-0">1.</span>
-          <div>
-            <p class="font-bold">Clone and install</p>
-            <p class="text-sm text-base-content/70">Venv, <code>pip install -r requirements.txt</code>, copy <code>.env.example</code> to <code>.env</code>.</p>
-          </div>
-        </li>
-        <li class="flex gap-4">
-          <span class="hand text-3xl text-secondary shrink-0">2.</span>
-          <div>
-            <p class="font-bold">Paste your keys</p>
-            <p class="text-sm text-base-content/70">Google OAuth, Stripe price IDs, Redis URL, R2 bucket. Unset ones are ignored in dev and flagged in production.</p>
-          </div>
-        </li>
-        <li class="flex gap-4">
-          <span class="hand text-3xl text-secondary shrink-0">3.</span>
-          <div>
-            <p class="font-bold">Build your product</p>
-            <p class="text-sm text-base-content/70">Replace the placeholder pages, add your own apps, keep the billing, jobs and uploads you didn't want to write.</p>
-          </div>
-        </li>
-      </ol>
+      <span class="sticker sticker--teal mb-4">not in the box</span>
+      <h2 class="ink-serif text-4xl mt-2 mb-4">Stuff it doesn't do.</h2>
+      <p class="hand text-2xl text-secondary">(that's the whole point)</p>
     </div>
-    <div class="rounded-[1.75rem] bg-primary text-primary-content p-7 border-2 border-primary shadow-[8px_8px_0_0_#e0745e] font-mono text-sm overflow-x-auto">
-      <div class="flex gap-2 mb-4">
-        <span class="h-3 w-3 rounded-full bg-secondary"></span>
-        <span class="h-3 w-3 rounded-full bg-accent"></span>
-        <span class="h-3 w-3 rounded-full bg-primary-content/40"></span>
-      </div>
-<pre class="leading-relaxed">python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-python manage.py migrate
-python manage.py test        <span class="text-accent"># 70 passing</span>
-python manage.py runserver   <span class="text-accent"># done. go build.</span></pre>
-    </div>
-  </div>
-</section>
-
-<section class="border-y-2 border-primary bg-base-200/70">
-  <div class="max-w-6xl mx-auto px-6 py-20 grid lg:grid-cols-2 gap-12 items-start">
-    <div>
-      <span class="sticker sticker--teal mb-6">radical honesty</span>
-      <h2 class="ink-serif text-4xl md:text-5xl mt-4 mb-4">What it doesn't do.</h2>
-      <p class="text-base-content/70">Because a boilerplate that does everything is called an agency.</p>
-    </div>
-    <ul class="space-y-4">
-      <li class="rounded-2xl border-2 border-primary bg-base-100 px-5 py-4 flex items-center gap-3">
-        <span class="text-secondary font-bold">✕</span>
-        <span><strong>Credits, top-ups, one-off payments.</strong> Subscriptions only — one provider, one model.</span>
-      </li>
-      <li class="rounded-2xl border-2 border-primary bg-base-100 px-5 py-4 flex items-center gap-3">
-        <span class="text-secondary font-bold">✕</span>
-        <span><strong>Password login and reset emails.</strong> Social auth only; providers verify the email.</span>
-      </li>
-      <li class="rounded-2xl border-2 border-primary bg-base-100 px-5 py-4 flex items-center gap-3">
-        <span class="text-secondary font-bold">✕</span>
-        <span><strong>Media/transcription pipelines.</strong> One generic job model to copy and replace.</span>
-      </li>
-      <li class="rounded-2xl border-2 border-primary bg-base-100 px-5 py-4 flex items-center gap-3">
-        <span class="text-secondary font-bold">✕</span>
-        <span><strong>Docker, Kubernetes, six services in a compose file.</strong> A VPS and systemd are in the docs.</span>
-      </li>
+    <ul class="space-y-3 text-lg font-semibold">
+      <li class="flex items-center gap-3"><span class="text-secondary">✕</span> credits &amp; top-ups</li>
+      <li class="flex items-center gap-3"><span class="text-secondary">✕</span> a second payment thingy</li>
+      <li class="flex items-center gap-3"><span class="text-secondary">✕</span> password logins (yuck)</li>
+      <li class="flex items-center gap-3"><span class="text-secondary">✕</span> Docker dinner party</li>
     </ul>
   </div>
 </section>
 
-<section class="max-w-4xl mx-auto px-6 py-24">
-  <span class="sticker sticker--sand mb-6">questions solo devs actually ask</span>
-  <h2 class="ink-serif text-4xl md:text-5xl mt-4 mb-10">FAQ</h2>
-  <div class="space-y-5">
-    <details class="brutal rounded-2xl bg-base-100 p-6" open>
-      <summary class="font-bold cursor-pointer">Do I need Postgres, Redis and R2 to start?</summary>
-      <p class="text-sm text-base-content/70 mt-3">No. With <code>DEBUG=True</code> you run on SQLite, local disk, eager tasks and locmem cache. In production those become hard requirements and the app lists what's missing at boot.</p>
-    </details>
-    <details class="brutal rounded-2xl bg-base-100 p-6">
-      <summary class="font-bold cursor-pointer">Which payment provider does it use?</summary>
-      <p class="text-sm text-base-content/70 mt-3">Stripe, subscriptions only. Three plans live in <code>billing/tiers.py</code> and their price IDs come from env. Plan changes and cancellations go through the Stripe Customer Portal.</p>
-    </details>
-    <details class="brutal rounded-2xl bg-base-100 p-6">
-      <summary class="font-bold cursor-pointer">What Django and Python versions?</summary>
-      <p class="text-sm text-base-content/70 mt-3">Django 6.0 and Python 3.12+. Tested on 3.14 with 70 passing tests.</p>
-    </details>
-    <details class="brutal rounded-2xl bg-base-100 p-6">
-      <summary class="font-bold cursor-pointer">Can I use it for more than one project?</summary>
-      <p class="text-sm text-base-content/70 mt-3">That's the point. Clone the repo, change a few env vars, delete what you don't need, keep the parts that saved you a weekend.</p>
-    </details>
-    <details class="brutal rounded-2xl bg-base-100 p-6">
-      <summary class="font-bold cursor-pointer">Is that design really included?</summary>
-      <p class="text-sm text-base-content/70 mt-3">Yes — the stickers, the tape and the questionable jokes are plain Django templates and Tailwind classes. Swap the copy, keep the palette, or tone it down if you're selling to banks.</p>
-    </details>
-  </div>
-</section>
-
-<section class="max-w-6xl mx-auto px-6 pb-24">
-  <div class="relative overflow-hidden rounded-[2rem] bg-primary text-primary-content px-8 py-14 md:px-16 md:py-20 border-2 border-primary shadow-[8px_8px_0_0_#e0745e]">
+<section class="max-w-6xl mx-auto px-6 py-20">
+  <div class="relative overflow-hidden rounded-[2rem] bg-primary text-primary-content px-8 py-12 md:px-14 md:py-16 border-2 border-primary shadow-[8px_8px_0_0_#e0745e]">
     <div class="blob bg-accent/30 -bottom-24 -right-16 h-72 w-72"></div>
     <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-8">
       <div>
-        <p class="eyebrow text-accent mb-4">Stop scrolling, start shipping</p>
-        <h2 class="ink-serif text-3xl md:text-4xl leading-tight max-w-xl">Your idea is still missing a repo. Let's fix the other half.</h2>
+        <p class="hand text-3xl text-accent mb-3">ok stop reading.</p>
+        <h2 class="ink-serif text-3xl md:text-5xl leading-tight max-w-lg">Go build your thing!</h2>
       </div>
-      <div class="flex flex-col sm:flex-row gap-3 shrink-0">
-        <a href="{% url 'billing:pricing' %}" class="btn btn-secondary btn-lg rounded-full px-8 border-2 border-primary-content/20 shadow-[4px_4px_0_0_#f4b13b] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#f4b13b] transition-all">See the plans</a>
-        {% if not user.is_authenticated %}
-        <a href="{% url 'account_login' %}" class="btn btn-ghost btn-lg rounded-full px-8 border-2 border-primary-content/40 text-primary-content hover:bg-primary-content/10">Log in</a>
-        {% endif %}
-      </div>
+      <img src="{% static 'img/doodle-rocket.svg' %}" alt="" class="w-28 md:w-36 -rotate-12 hidden sm:block wobble">
+      <a href="{% url 'billing:pricing' %}" class="btn btn-secondary btn-lg rounded-full px-8 shrink-0 border-2 border-primary-content/20 shadow-[4px_4px_0_0_#f4b13b] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#f4b13b] transition-all">Take my money</a>
     </div>
   </div>
 </section>
