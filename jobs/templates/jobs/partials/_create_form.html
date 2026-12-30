@@ -1,0 +1,19 @@
+<form method="post" action="{% url 'jobs:create' %}"
+      class="rounded-2xl border-2 border-primary bg-base-100 p-6 md:p-8 space-y-5"
+      hx-post="{% url 'jobs:create' %}"
+      hx-target="#job-form-wrap"
+      hx-swap="innerHTML"
+      hx-disabled-elt="find button[type='submit']"
+      hx-indicator="#job-submit-indicator">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    {% include 'components/alert.html' with variant='error' message=form.non_field_errors.0 %}
+  {% endif %}
+
+  {% include 'components/form_field.html' with field=form.input_file %}
+
+  <div class="flex items-center justify-end gap-3 pt-2">
+    <span id="job-submit-indicator" class="htmx-indicator loading loading-spinner loading-sm text-primary" role="status" aria-label="Submitting"></span>
+    <button type="submit" class="btn btn-primary rounded-full px-7 border-2 border-primary">Queue it</button>
+  </div>
+</form>

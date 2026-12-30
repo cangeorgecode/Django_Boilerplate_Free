@@ -1,63 +1,57 @@
-{% extends 'core/base.html' %}
-{% block content %}
+{% extends 'core/base_app.html' %}
 
-<section class="px-4 py-24 mx-auto max-w-7xl min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-800 to-gray-900">
-  <div class="w-full max-w-lg bg-gray-800 border border-gray-700 rounded-lg shadow">
-    <div class="flex flex-col items-center pb-10 pt-10">
-      <img 
-        src="{{ user.profile.avatar.url|default:'/static/default_avatar.webp' }}" 
-        class="w-16 h-16 rounded-full mb-4" 
-        alt="Profile Avatar"
-      >
-      <div id="profile-display" class="px-4">
-        <h5 class="mb-1 text-xl font-medium text-white">{{ user.username }}</h5>
-        <span class="text-sm text-gray-400">{{ user.email }}</span>
-        <span class="text-sm text-gray-400 mt-2">Joined: {{ user.date_joined|date:"M d, Y" }}</span>
-        {% if user_payment %}
-          <span class="text-sm text-gray-400 mt-2">Your purchase: {{ user_payment.product_name }}</span>
-        {% else %}
-          <span class="text-sm text-gray-400 mt-2">You haven’t made a purchase yet—help a brother out!</span>
-        {% endif %}
+{% block app_title %}Profile{% endblock %}
+{% block title %}Profile — DJ Boilerplate{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+  <div class="mb-8">
+    <span class="sticker sticker--sand mb-3">it's you, but digital</span>
+    <h1 class="ink-serif text-3xl md:text-4xl mt-3">Profile</h1>
+  </div>
+
+  <div class="rounded-2xl border-2 border-primary bg-base-100 p-6 md:p-8 mb-6">
+    <div class="flex items-center gap-4">
+      <span class="w-14 h-14 rounded-full bg-secondary text-secondary-content ink-serif text-2xl flex items-center justify-center">
+        {{ user.email|default:user.username|slice:":1"|upper }}
+      </span>
+      <div class="min-w-0">
+        <h2 class="ink-serif text-xl truncate">{{ user.email|default:user.username }}</h2>
+        <p class="text-sm text-base-content/60">Joined {{ user.date_joined|date:"M j, Y" }}</p>
       </div>
-      <div id="profile-edit-form"></div>
-      <div class="flex mt-6 space-x-4">
-        <a 
-          href="{% url 'account_email' %}" 
-          class="inline-flex items-center px-4 py-2 text-sm font-semibold text-blue-400 border border-blue-400 hover:bg-blue-400 hover:text-white rounded-lg transition transform hover:scale-105"
-        >
-          Change Email
-        </a>
-        <a 
-          href="{% url 'account_change_password' %}" 
-          class="inline-flex items-center px-4 py-2 text-sm font-semibold text-blue-400 border border-blue-400 hover:bg-blue-400 hover:text-white rounded-lg transition transform hover:scale-105"
-        >
-          Change Password
-        </a>
-        <a 
-          href="{% url 'account_logout' %}" 
-          class="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition transform hover:scale-105"
-        >
-          Logout
-        </a>
+    </div>
+
+    <dl class="mt-6 grid sm:grid-cols-2 gap-4 text-sm">
+      <div class="rounded-xl bg-base-200/70 p-4">
+        <dt class="eyebrow text-base-content/55">Plan</dt>
+        <dd class="font-bold mt-1">{% if user.has_active_subscription %}{{ user.current_plan|title }}{% else %}No active plan{% endif %}</dd>
       </div>
-      <button 
-        class="mt-4 text-red-400 hover:text-red-300 text-sm font-semibold"
-        hx-get="{% url 'profile_delete_confirm' %}" 
-        hx-target="#delete-modal" 
-        hx-swap="innerHTML"
-      >
-        Delete Account
-      </button>
-      <div id="delete-modal" class="mt-4"></div>
+      <div class="rounded-xl bg-base-200/70 p-4">
+        <dt class="eyebrow text-base-content/55">Sign-in</dt>
+        <dd class="font-bold mt-1">Social login only (no password)</dd>
+      </div>
+    </dl>
+
+    <div class="mt-6 flex flex-wrap gap-2">
+      <a href="{% url 'billing:manage' %}" class="btn btn-outline btn-sm rounded-full border-2 border-primary">Billing</a>
+      <a href="{% url 'billing:pricing' %}" class="btn btn-outline btn-sm rounded-full border-2 border-primary">Plans</a>
+      <a href="{% url 'account_logout' %}" class="btn btn-ghost btn-sm rounded-full">Log out</a>
     </div>
   </div>
-</section>
 
-<!-- Add CSRF token and HTMX config -->
-<input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
-<script>
-  document.addEventListener('htmx:configRequest', (event) => {
-    event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
-  });
-</script>
-{% endblock content %}
+  <div class="rounded-2xl border-2 border-error/60 bg-error/10 p-6">
+    <h2 class="ink-serif text-xl text-error">Danger zone</h2>
+    <p class="text-sm text-base-content/70 mt-1 mb-4">Deleting your account removes your profile, files and jobs. No undo button, sorry.</p>
+    <button type="button"
+            class="btn btn-error btn-sm rounded-full"
+            hx-get="{% url 'profile_delete_confirm' %}"
+            hx-target="#delete-modal"
+            hx-swap="innerHTML"
+            hx-indicator="#delete-account-spinner">
+      Delete account
+    </button>
+    <span id="delete-account-spinner" class="htmx-indicator loading loading-spinner loading-sm text-error ml-2" role="status" aria-label="Loading"></span>
+    <div id="delete-modal" class="mt-4"></div>
+  </div>
+</div>
+{% endblock %}

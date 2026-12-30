@@ -1,0 +1,62 @@
+{% if jobs %}
+<div class="overflow-x-auto rounded-2xl border-2 border-primary bg-base-100">
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">Job</th>
+        <th scope="col">Status</th>
+        <th scope="col" class="hidden md:table-cell">Input</th>
+        <th scope="col">Created</th>
+        <th scope="col"><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for job in jobs %}
+      <tr class="hover:bg-base-200/60">
+        <td class="font-bold">#{{ job.id }}</td>
+        <td>{% include 'components/status_badge.html' with status=job.status %}</td>
+        <td class="hidden md:table-cell text-base-content/70 text-sm">
+          {% if job.input_file %}{{ job.input_file.display_name }}{% else %}<span class="text-base-content/40">—</span>{% endif %}
+        </td>
+        <td class="text-base-content/65 text-sm whitespace-nowrap">{{ job.created_at|date:"M j, H:i" }}</td>
+        <td class="text-right">
+          <a href="{% url 'jobs:detail' job.id %}" class="btn btn-ghost btn-sm rounded-full">Open</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="flex flex-col sm:flex-row items-center justify-between gap-3 mt-4">
+  <p class="text-sm text-base-content/60">
+    {% if q or status %}{{ total_count }} match{{ total_count|pluralize }}{% else %}{{ total_count }} job{{ total_count|pluralize }}{% endif %}
+  </p>
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="join">
+    {% if page_obj.has_previous %}
+    <a class="join-item btn btn-sm" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if status %}status={{ status }}&{% endif %}page={{ page_obj.previous_page_number }}"
+       hx-get="{% url 'jobs:list' %}?{% if q %}q={{ q|urlencode }}&{% endif %}{% if status %}status={{ status }}&{% endif %}page={{ page_obj.previous_page_number }}"
+       hx-target="#jobs-results" hx-swap="innerHTML" hx-indicator="#jobs-loading">« Prev</a>
+    {% else %}
+    <span class="join-item btn btn-sm btn-disabled" aria-disabled="true">« Prev</span>
+    {% endif %}
+    <span class="join-item btn btn-sm no-animation">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a class="join-item btn btn-sm" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if status %}status={{ status }}&{% endif %}page={{ page_obj.next_page_number }}"
+       hx-get="{% url 'jobs:list' %}?{% if q %}q={{ q|urlencode }}&{% endif %}{% if status %}status={{ status }}&{% endif %}page={{ page_obj.next_page_number }}"
+       hx-target="#jobs-results" hx-swap="innerHTML" hx-indicator="#jobs-loading">Next »</a>
+    {% else %}
+    <span class="join-item btn btn-sm btn-disabled" aria-disabled="true">Next »</span>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% else %}
+  {% if q or status %}
+    {% include 'components/empty_state.html' with title="No jobs match." text="Try a different search or clear the status filter." %}
+  {% else %}
+    {% url 'jobs:create' as create_url %}
+    {% include 'components/empty_state.html' with title="Nothing here yet." text="Suspiciously empty. Go make something." cta_url=create_url cta_label="Create your first job" %}
+  {% endif %}
+{% endif %}

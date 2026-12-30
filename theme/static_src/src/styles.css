@@ -1,9 +1,9 @@
 @import "tailwindcss";
 @plugin "daisyui" {
-  themes: false;
+  themes: atelier --default, atelier-dark;
 }
 
-/* "Atelier" palette: forest green ink, terracotta, amber, cream paper. */
+/* "Atelier" light theme: forest green ink, terracotta, amber, cream paper. */
 @plugin "daisyui/theme" {
   name: "atelier";
   default: true;
@@ -43,6 +43,46 @@
   --noise: 0;
 }
 
+/* "Atelier dark": midnight teal, cream ink, same coral/amber accents. */
+@plugin "daisyui/theme" {
+  name: "atelier-dark";
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: #0f1f1e;
+  --color-base-200: #142928;
+  --color-base-300: #1e3a38;
+  --color-base-content: #efe3d2;
+
+  --color-primary: #f2e6d6;
+  --color-primary-content: #0f3d3a;
+
+  --color-secondary: #ee8a76;
+  --color-secondary-content: #1f0f0c;
+
+  --color-accent: #f4b13b;
+  --color-accent-content: #0f3d3a;
+
+  --color-neutral: #0a1716;
+  --color-neutral-content: #f4b13b;
+
+  --color-info: #6fb3c9;
+  --color-info-content: #06222b;
+  --color-success: #6fbf95;
+  --color-success-content: #06261a;
+  --color-warning: #e6b45f;
+  --color-warning-content: #241a05;
+  --color-error: #f07a82;
+  --color-error-content: #2c0a0d;
+
+  --radius-selector: 2rem;
+  --radius-field: 0.9rem;
+  --radius-box: 1.5rem;
+  --border: 2px;
+  --depth: 1;
+  --noise: 0;
+}
+
 @theme {
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Fraunces", ui-serif, Georgia, serif;
@@ -55,7 +95,7 @@
   */
 @source "../../../**/*.{html,py,js}";
 
-/* --- Unserious helpers --------------------------------------------------- */
+/* --- Unserious helpers (all colours come from the active DaisyUI theme) ---- */
 
 .ink-serif {
   font-family: var(--font-display);
@@ -89,7 +129,7 @@
 }
 
 .hairline {
-  border-color: color-mix(in oklch, #0f3d3a 22%, transparent);
+  border-color: color-mix(in oklch, var(--color-primary) 22%, transparent);
 }
 
 .eyebrow {
@@ -100,7 +140,12 @@
 }
 
 .swatch-strip {
-  background: linear-gradient(90deg, #e0745e 0 33%, #f4b13b 33% 66%, #0f3d3a 66% 100%);
+  background: linear-gradient(
+    90deg,
+    var(--color-secondary) 0 33%,
+    var(--color-accent) 33% 66%,
+    var(--color-primary) 66% 100%
+  );
 }
 
 /* Sticker badge: rotated, hard shadow, sits on the page */
@@ -108,34 +153,34 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  border: 2px solid #0f3d3a;
+  border: 2px solid var(--color-primary);
   border-radius: 999px;
   padding: 0.3rem 0.85rem;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  box-shadow: 3px 3px 0 0 #0f3d3a;
+  box-shadow: 3px 3px 0 0 var(--color-primary);
   transform: rotate(-2deg);
-  background: #f2e6d6;
-  color: #0f3d3a;
+  background: var(--color-base-100);
+  color: var(--color-primary);
 }
-.sticker--coral { background: #e0745e; color: #fff7f0; transform: rotate(2deg); }
-.sticker--sand { background: #f4b13b; color: #0f3d3a; transform: rotate(-3deg); }
-.sticker--teal { background: #0f3d3a; color: #f4b13b; transform: rotate(1.5deg); }
+.sticker--coral { background: var(--color-secondary); color: var(--color-secondary-content); transform: rotate(2deg); }
+.sticker--sand { background: var(--color-accent); color: var(--color-accent-content); transform: rotate(-3deg); }
+.sticker--teal { background: var(--color-primary); color: var(--color-primary-content); transform: rotate(1.5deg); }
 
 /* Hard-offset shadow card — poke it, it pushes back */
 .brutal {
-  border: 2px solid #0f3d3a;
-  box-shadow: 6px 6px 0 0 #0f3d3a;
+  border: 2px solid var(--color-primary);
+  box-shadow: 6px 6px 0 0 var(--color-primary);
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 .brutal:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 9px 9px 0 0 #0f3d3a;
+  box-shadow: 9px 9px 0 0 var(--color-primary);
 }
-.brutal-pink { box-shadow: 6px 6px 0 0 #e0745e; border-color: #0f3d3a; }
-.brutal-pink:hover { box-shadow: 9px 9px 0 0 #e0745e; }
+.brutal-pink { box-shadow: 6px 6px 0 0 var(--color-secondary); border-color: var(--color-primary); }
+.brutal-pink:hover { box-shadow: 9px 9px 0 0 var(--color-secondary); }
 
 .wobble:hover {
   animation: wobble 420ms ease-in-out;
@@ -148,12 +193,12 @@
 
 /* Marquee tape stuck to the top of the page */
 .tape {
-  background: #0f3d3a;
-  color: #f4b13b;
+  background: var(--color-neutral);
+  color: var(--color-neutral-content);
   overflow: hidden;
   white-space: nowrap;
-  border-top: 2px solid #0f3d3a;
-  border-bottom: 2px solid #0f3d3a;
+  border-top: 2px solid var(--color-neutral);
+  border-bottom: 2px solid var(--color-neutral);
 }
 .tape__track {
   display: inline-block;
@@ -168,10 +213,6 @@
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .tape__track { animation: none; }
-  .wobble:hover { animation: none; }
-}
 
 /* Squiggly underline that doesn't take itself too seriously */
 .squiggle {
@@ -180,4 +221,26 @@
   background-position: 0 100%;
   background-size: 80px 10px;
   padding-bottom: 0.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tape__track { animation: none; }
+  .wobble:hover { animation: none; }
+}
+
+/* --- Theme toggle icons (CSS-only swap, JS only flips data-theme) ---------- */
+
+.theme-icon-sun { display: none; }
+html[data-theme="atelier-dark"] .theme-icon-sun { display: block; }
+html[data-theme="atelier-dark"] .theme-icon-moon { display: none; }
+
+/* --- HTMX loading states -------------------------------------------------- */
+
+.htmx-indicator {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator {
+  opacity: 1;
 }

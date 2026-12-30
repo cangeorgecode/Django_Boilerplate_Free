@@ -1,25 +1,19 @@
-{% extends 'core/base.html' %}
+{% extends 'core/base_app.html' %}
+
+{% block app_title %}New job{% endblock %}
+{% block title %}Create a job — DJ Boilerplate{% endblock %}
 
 {% block content %}
-<section class="relative overflow-hidden">
-  <div class="blob bg-accent/60 -top-10 right-0 h-64 w-64"></div>
-  <div class="relative max-w-3xl mx-auto px-6 py-14">
-    <span class="sticker sticker--coral mb-6">press the button, it's fine</span>
-    <h1 class="ink-serif text-4xl md:text-5xl mt-4 mb-3">Create a job</h1>
-    <p class="text-base-content/70 mb-10">
-      Pick an uploaded file (optional) and queue a background job. The example
-      worker marks it done and feels very accomplished about it.
-    </p>
-    <form method="post" class="rounded-[1.75rem] border-2 border-primary bg-base-100 p-8 brutal">
-      {% csrf_token %}
-      {{ form.non_field_errors }}
-      <label class="block text-sm font-semibold mb-2">{{ form.input_file.label }}</label>
-      {{ form.input_file }}
-      {{ form.input_file.errors }}
-      <div class="mt-8 flex justify-end">
-        <button type="submit" class="btn btn-primary rounded-full px-7 border-2 border-primary shadow-[4px_4px_0_0_#e0745e] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#e0745e] transition-all">Queue it</button>
-      </div>
-    </form>
+<div class="max-w-2xl">
+  <span class="sticker sticker--coral mb-4">press the button, it's fine</span>
+  <h1 class="ink-serif text-3xl md:text-4xl mt-3 mb-2">Create a job</h1>
+  <p class="text-base-content/65 mb-8">
+    Pick an uploaded file (optional) and queue a background job. The example
+    worker marks it done and feels very accomplished about it.
+  </p>
+
+  <div id="job-form-wrap">
+    {% include 'jobs/partials/_create_form.html' %}
   </div>
-</section>
-{% endblock content %}
+</div>
+{% endblock %}

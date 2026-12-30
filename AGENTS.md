@@ -9,7 +9,7 @@ without breaking the core.
 
 ```bash
 source .venv/bin/activate          # or create it: python3 -m venv .venv
-python manage.py test              # must stay green; 70 tests at the start
+python manage.py test              # must stay green; 85 tests at the start
 python manage.py migrate
 python manage.py makemigrations <app>
 python manage.py runserver 8000
@@ -50,11 +50,23 @@ require Postgres, Redis, R2 or Stripe keys to run tests.
    block from `billing/tests.py` (it swaps `staticfiles` to plain
    `StaticFilesStorage`, otherwise you hit "Missing staticfiles manifest
    entry") or you can run `python manage.py collectstatic --noinput` first.
-8. **Template style**: extend `core/base.html`; use the existing palette
-   (`primary` green, `secondary` terracotta, `accent` amber, `base-100`
-   cream) and the helpers in `theme/static_src/src/styles.css` (`.ink-serif`,
-   `.sticker`, `.brutal`, `.hand`). Rebuild CSS with
-   `cd theme/static_src && npm run build` when you add new Tailwind classes.
+8. **Templates**: public/marketing pages extend `core/base.html`; logged-in
+   app pages extend `core/base_app.html` (sidebar + topbar shell, drawer on
+   mobile, theme toggle). Use semantic DaisyUI tokens (`bg-base-100`,
+   `text-base-content`, `btn-primary`, `alert-error`) — never hard-coded hex
+   colours, so both themes (`atelier` light, `atelier-dark` dark) work. Reuse
+   the partials: `components/alert.html`, `components/form_field.html`,
+   `components/empty_state.html`, `components/status_badge.html`, and the
+   helpers `.ink-serif`, `.sticker`, `.brutal`, `.hand`. Style form widgets
+   with `input w-full` / `select w-full` / `textarea w-full`.
+9. **HTMX patterns** (htmx 2 via django-htmx): forms use
+   `hx-post` + `hx-target` + `hx-disabled-elt="find button[type='submit']"` +
+   `hx-indicator`; the view returns the form partial (with errors) on invalid
+   and `204` + `HX-Redirect` on success (`request.htmx`). Searchable tables
+   return a partial when the request carries `HX-Target`; confirmations use a
+   `<dialog class="modal modal-open">` partial over `#modal-root`.
+10. Rebuild CSS with `cd theme/static_src && npm run build` when you add new
+    Tailwind classes (the bundle is committed).
 
 ## Suggested workflow for a new product
 

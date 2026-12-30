@@ -15,14 +15,14 @@
         </h1>
         <p class="mt-6 text-lg text-base-content/75 max-w-xl leading-relaxed">
           Sign-in, Stripe subscriptions, background jobs, file uploads, security,
-          SEO and tests — already wired together in one repo, with 71 passing tests.
+          SEO and tests — already wired together in one repo, with 85 passing tests.
         </p>
         <p class="hand text-2xl text-secondary mt-4 -rotate-1">
           you bring the idea. we brought the plumbing.
         </p>
 
         <div class="mt-8 flex flex-wrap items-center gap-4">
-          <a href="{% url 'billing:pricing' %}" class="btn btn-primary btn-lg rounded-full px-8 border-2 border-primary shadow-[5px_5px_0_0_#e0745e] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_0_#e0745e] transition-all">Get the boilerplate</a>
+          <a href="{% url 'billing:pricing' %}" class="btn btn-primary btn-lg rounded-full px-8 border-2 border-primary shadow-[5px_5px_0_0_var(--color-secondary)] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_0_var(--color-secondary)] transition-all">Get the boilerplate</a>
           <a href="#workflow" class="btn btn-ghost btn-lg rounded-full px-8 border-2 border-primary">How it works</a>
         </div>
       </div>
@@ -218,7 +218,7 @@
 
   <div class="grid md:grid-cols-3 gap-6 items-stretch">
     {% for plan in plan_cards %}
-    <div class="rounded-[1.5rem] border-2 border-primary p-6 flex flex-col {% if plan.badge %}bg-primary text-primary-content shadow-[6px_6px_0_0_#e0745e]{% else %}bg-base-100 brutal{% endif %}">
+    <div class="rounded-[1.5rem] border-2 border-primary p-6 flex flex-col {% if plan.badge %}bg-primary text-primary-content shadow-[6px_6px_0_0_var(--color-secondary)]{% else %}bg-base-100 brutal{% endif %}">
       <div class="flex items-center justify-between">
         <h3 class="ink-serif text-2xl">{{ plan.name }}</h3>
         {% if plan.badge %}<span class="rounded-full bg-secondary text-secondary-content text-xs font-bold px-3 py-1">{{ plan.badge }}</span>{% endif %}
@@ -277,7 +277,7 @@
 </section>
 
 <section class="max-w-6xl mx-auto px-6 pt-16 md:pt-20 pb-24">
-  <div class="relative overflow-hidden rounded-[2rem] bg-primary text-primary-content px-7 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-16 border-2 border-primary shadow-[8px_8px_0_0_#e0745e]">
+  <div class="relative overflow-hidden rounded-[2rem] bg-primary text-primary-content px-7 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-16 border-2 border-primary shadow-[8px_8px_0_0_var(--color-secondary)]">
     <div class="blob bg-accent/30 -bottom-24 -right-16 h-72 w-72"></div>
     <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-8">
       <div class="min-w-0">
@@ -286,7 +286,7 @@
       </div>
       <div class="flex flex-col sm:flex-row sm:items-center gap-6 lg:shrink-0">
         <img src="{% static 'img/doodle-rocket.svg' %}" alt="" class="w-20 lg:w-24 -rotate-12 hidden lg:block wobble">
-        <a href="{% url 'billing:pricing' %}" class="btn btn-secondary btn-lg rounded-full px-8 w-full sm:w-auto border-2 border-primary-content/20 shadow-[4px_4px_0_0_#f4b13b] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#f4b13b] transition-all">See the plans</a>
+        <a href="{% url 'billing:pricing' %}" class="btn btn-secondary btn-lg rounded-full px-8 w-full sm:w-auto border-2 border-primary-content/20 shadow-[4px_4px_0_0_var(--color-accent)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_var(--color-accent)] transition-all">See the plans</a>
       </div>
     </div>
   </div>

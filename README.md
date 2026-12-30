@@ -2,7 +2,7 @@
 
 **A Django boilerplate for solo SaaS developers.** Sign-in, Stripe
 subscriptions, background jobs, file uploads, security, SEO and tests —
-already wired together in one repo, with 76 passing tests.
+already wired together in one repo, with 85 passing tests.
 
 You bring the idea; this is the plumbing.
 
@@ -20,9 +20,9 @@ You bring the idea; this is the plumbing.
 | File uploads | Private Cloudflare R2 bucket, presigned direct uploads, server-side completion check, per-user scoping, storage quota, delete-object-then-row and a daily cleanup task. |
 | Security | Production startup check that lists missing env vars, rate limiting on login and public pages, HSTS, secure cookies, CSRF protection. |
 | SEO | Unique titles/meta, canonical, Open Graph, `sitemap.xml`, `robots.txt`, noindex on every app page. |
-| Frontend | Tailwind 4 + daisyUI 5 + HTMX with a custom palette and templates (including the cheeky landing page and hand-drawn SVG doodles). |
+| Frontend | Tailwind 4 + daisyUI 5 + HTMX: marketing pages, an app shell with sidebar/drawer, light/dark theme toggle, reusable partials (alerts, form fields, empty states, tables), HTMX forms/search/pagination and modal confirmations. |
 | Ops | Email pre-wired (console in dev, SMTP in prod), Sentry via `SENTRY_DSN`, gunicorn + nginx + systemd units in `docs/deployment.md`. |
-| Tests | 76 tests covering billing, uploads, jobs, SEO, rate limits and the production config check. |
+| Tests | 85 tests covering billing, uploads, jobs, SEO, rate limits and the production config check. |
 
 Deliberately **not** included: Lemon Squeezy, credits/top-ups, one-off
 payments, password login/reset, media or transcription pipelines, Docker.

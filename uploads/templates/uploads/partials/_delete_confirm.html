@@ -1,0 +1,21 @@
+<dialog class="modal modal-open" aria-labelledby="delete-file-title">
+  <div class="modal-box border-2 border-primary rounded-2xl max-w-md">
+    <h3 id="delete-file-title" class="ink-serif text-xl">Delete this file?</h3>
+    <p class="py-3 text-sm text-base-content/70">
+      <span class="font-bold">{{ f.display_name }}</span> will be removed from storage. This cannot be undone.
+    </p>
+    <div class="modal-action">
+      <button type="button" class="btn btn-ghost rounded-full"
+              onclick="this.closest('dialog').remove()">Cancel</button>
+      <form hx-post="{% url 'uploads:delete' f.pk %}"
+            hx-target="#files-panel"
+            hx-swap="outerHTML"
+            hx-disabled-elt="find button[type='submit']"
+            hx-on::after-request="this.closest('dialog').remove()">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-error rounded-full">Delete file</button>
+      </form>
+    </div>
+  </div>
+  <button type="button" class="modal-backdrop" aria-label="Close" onclick="this.closest('dialog').remove()">close</button>
+</dialog>

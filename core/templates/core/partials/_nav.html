@@ -1,0 +1,59 @@
+{% comment %}Marketing navbar for public pages.{% endcomment %}
+<header class="sticky top-0 z-50 border-b-2 border-primary/80 bg-base-100/90 backdrop-blur-md">
+    <nav class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+        <a href="{% url 'home' %}" class="flex items-center gap-3 group">
+            <span class="h-8 w-8 rounded-full swatch-strip ring-2 ring-primary/80 group-hover:rotate-12 transition-transform"></span>
+            <span class="ink-serif text-2xl leading-none">DJ Boilerplate<span class="text-secondary">!</span></span>
+        </a>
+
+        <div class="hidden md:flex items-center gap-1">
+            <a href="{% url 'billing:pricing' %}" class="px-3 py-1.5 rounded-full text-sm font-semibold hover:bg-accent/70 transition-colors">Pricing</a>
+            <a href="{% url 'resources' %}" class="px-3 py-1.5 rounded-full text-sm font-semibold hover:bg-accent/70 transition-colors">Resources</a>
+            <a href="{% url 'ai_prompt' %}" class="px-3 py-1.5 rounded-full text-sm font-semibold hover:bg-accent/70 transition-colors">AI Prompt</a>
+            <a href="{% url 'about' %}" class="px-3 py-1.5 rounded-full text-sm font-semibold hover:bg-accent/70 transition-colors">About</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="px-3 py-1.5 rounded-full text-sm font-semibold hover:bg-accent/70 transition-colors">Dashboard</a>
+            {% endif %}
+        </div>
+
+        <div class="flex items-center gap-2">
+            {% include 'core/partials/_theme_toggle.html' %}
+            {% if user.is_authenticated %}
+            <div class="dropdown dropdown-end">
+                <div tabindex="0" role="button" class="w-9 h-9 rounded-full overflow-hidden ring-2 ring-primary/60 cursor-pointer">
+                    <img alt="User avatar" src="https://ui-avatars.com/api/?name={{ user.username|urlencode }}&background=0f3d3a&color=f2e6d6" />
+                </div>
+                <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-xl bg-base-100 border-2 border-primary rounded-2xl w-48">
+                    <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li><a href="{% url 'billing:manage' %}">My plan</a></li>
+                    <li><a href="{% url 'account_logout' %}">Log out</a></li>
+                </ul>
+            </div>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="px-4 py-2 text-sm font-semibold hover:text-secondary transition-colors">Log in</a>
+            <a href="{% url 'billing:pricing' %}" class="btn btn-primary btn-sm rounded-full px-5 border-2 border-primary shadow-[3px_3px_0_0_var(--color-secondary)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0_0_var(--color-secondary)] transition-all">Take a look</a>
+            {% endif %}
+
+            <div class="dropdown dropdown-end md:hidden">
+                <div tabindex="0" role="button" class="btn btn-ghost btn-sm btn-square" aria-label="Open menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                </div>
+                <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-xl bg-base-100 border-2 border-primary rounded-2xl w-56">
+                    <li><a href="{% url 'billing:pricing' %}">Pricing</a></li>
+                    <li><a href="{% url 'resources' %}">Resources</a></li>
+                    <li><a href="{% url 'ai_prompt' %}">AI Prompt</a></li>
+                    <li><a href="{% url 'about' %}">About</a></li>
+                    {% if user.is_authenticated %}
+                    <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li><a href="{% url 'billing:manage' %}">My plan</a></li>
+                    <li><a href="{% url 'account_logout' %}">Log out</a></li>
+                    {% else %}
+                    <li><a href="{% url 'account_login' %}">Log in</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>

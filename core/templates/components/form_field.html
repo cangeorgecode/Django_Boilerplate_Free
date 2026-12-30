@@ -1,0 +1,16 @@
+{% comment %}Renders one Django form field with label, widget, help text and errors.{% endcomment %}
+<div class="w-full">
+    <label class="block text-sm font-semibold mb-1.5" for="{{ field.id_for_label }}">
+        {{ field.label }}{% if field.field.required %}<span class="text-secondary ml-1" aria-hidden="true">*</span>{% endif %}
+    </label>
+    {{ field }}
+    {% if field.help_text %}
+    <p class="text-xs text-base-content/60 mt-1.5">{{ field.help_text }}</p>
+    {% endif %}
+    {% for error in field.errors %}
+    <p class="text-sm text-error font-medium mt-1.5 flex items-center gap-1">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8v5M12 16.5v.01"/></svg>
+        {{ error }}
+    </p>
+    {% endfor %}
+</div>

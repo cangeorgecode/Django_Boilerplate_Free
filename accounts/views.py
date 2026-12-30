@@ -50,12 +50,18 @@ def admin_send_email(request):
                 failed += 1
 
         messages.success(request, f"Sent to {sent} user(s); {failed} failed.")
+        if request.htmx:
+            response = HttpResponse(status=204)
+            response["HX-Redirect"] = reverse("admin_send_email")
+            return response
         return redirect("admin_send_email")
 
     context = {
         "form": form,
         "user_count": User.objects.filter(is_active=True).count(),
     }
+    if request.htmx and request.method == "POST":
+        return render(request, "partials/_admin_email_form.html", context)
     return render(request, "admin_send_email.html", context)
 
 

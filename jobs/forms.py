@@ -9,7 +9,7 @@ class JobCreateForm(forms.Form):
         required=False,
         label="Input file",
         empty_label="(no file)",
-        widget=forms.Select(attrs={"class": "select select-bordered w-full"}),
+        widget=forms.Select(attrs={"class": "select w-full"}),
     )
 
     def __init__(self, *args, user=None, **kwargs):

@@ -1,0 +1,24 @@
+<footer class="mt-24 bg-neutral text-neutral-content border-t-4 border-secondary">
+    <div class="max-w-6xl mx-auto px-6 py-14">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-10">
+            <div>
+                <div class="h-8 w-8 rounded-full swatch-strip mb-5 rotate-12"></div>
+                <p class="ink-serif text-3xl md:text-4xl leading-tight max-w-md">
+                    Simple software.<br><span class="italic text-accent">Questionable jokes.</span>
+                </p>
+            </div>
+            <nav class="flex flex-wrap gap-x-8 gap-y-2 text-sm text-neutral-content/75 font-medium">
+                <a href="{% url 'home' %}" class="hover:text-secondary transition-colors">Home</a>
+                <a href="{% url 'billing:pricing' %}" class="hover:text-secondary transition-colors">Pricing</a>
+                <a href="{% url 'resources' %}" class="hover:text-secondary transition-colors">Resources</a>
+                <a href="{% url 'about' %}" class="hover:text-secondary transition-colors">About</a>
+                <a href="{% url 'terms' %}" class="hover:text-secondary transition-colors">Terms</a>
+                <a href="{% url 'privacy' %}" class="hover:text-secondary transition-colors">Privacy</a>
+            </nav>
+        </div>
+        <div class="mt-12 pt-6 border-t border-neutral-content/15 flex flex-col sm:flex-row justify-between gap-2 text-xs text-neutral-content/50">
+            <span>© {% now "Y" %} DJ Boilerplate — all rights reserved, most jokes too</span>
+            <span class="hand text-base text-accent/80">made with care &amp; questionable decisions</span>
+        </div>
+    </div>
+</footer>

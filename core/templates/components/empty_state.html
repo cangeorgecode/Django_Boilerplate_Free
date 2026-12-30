@@ -1,0 +1,13 @@
+{% comment %}params: title, text, optional cta_url, cta_label.{% endcomment %}
+<div class="rounded-2xl border-2 border-dashed border-primary/50 bg-base-200/50 px-6 py-12 text-center">
+    <div class="mx-auto mb-4 h-12 w-12 rounded-full bg-base-300/70 border-2 border-primary/40 flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-base-content/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16v12H4zM4 7l8 5 8-5"/>
+        </svg>
+    </div>
+    <h3 class="ink-serif text-2xl">{{ title }}</h3>
+    {% if text %}<p class="text-base-content/65 mt-1 max-w-md mx-auto">{{ text }}</p>{% endif %}
+    {% if cta_url %}
+    <a href="{{ cta_url }}" class="btn btn-primary btn-sm rounded-full px-6 mt-6 border-2 border-primary">{{ cta_label }}</a>
+    {% endif %}
+</div>

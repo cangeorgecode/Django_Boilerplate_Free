@@ -1,43 +1,39 @@
-{% extends 'core/base.html' %}
+{% extends 'core/base_app.html' %}
+
+{% block app_title %}Jobs{% endblock %}
+{% block title %}Your jobs — DJ Boilerplate{% endblock %}
 
 {% block content %}
-<section class="relative overflow-hidden">
-  <div class="blob bg-accent/60 -top-10 right-0 h-64 w-64"></div>
-  <div class="relative max-w-4xl mx-auto px-6 py-14">
-    <div class="flex items-end justify-between mb-10 flex-wrap gap-4">
-      <div>
-        <span class="sticker mb-4">the queue of destiny</span>
-        <h1 class="ink-serif text-4xl md:text-5xl mt-4">Your jobs</h1>
-      </div>
-      <a href="{% url 'jobs:create' %}" class="btn btn-primary rounded-full px-6 border-2 border-primary shadow-[4px_4px_0_0_#e0745e] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#e0745e] transition-all">New job</a>
-    </div>
-    {% if jobs %}
-    <div class="overflow-x-auto rounded-[1.75rem] border-2 border-primary bg-base-100 brutal">
-      <table class="table w-full">
-        <thead><tr class="text-base-content/50 text-xs uppercase tracking-wider"><th>Job</th><th>Status</th><th>Created</th><th></th></tr></thead>
-        <tbody>
-          {% for job in jobs %}
-          <tr class="border-t-2 border-primary/10">
-            <td class="font-bold">#{{ job.id }}</td>
-            <td>
-              {% if job.status == 'done' %}<span class="rounded-full bg-success/20 text-success text-xs font-bold px-3 py-1 border border-success/40">done</span>
-              {% elif job.status == 'failed' %}<span class="rounded-full bg-error/20 text-error text-xs font-bold px-3 py-1 border border-error/40">failed</span>
-              {% else %}<span class="rounded-full bg-accent text-accent-content text-xs font-bold px-3 py-1 border border-primary/30">{{ job.status }}</span>{% endif %}
-            </td>
-            <td class="text-base-content/65">{{ job.created_at|date:"M j, H:i" }}</td>
-            <td class="text-right"><a href="{% url 'jobs:detail' job.id %}" class="btn btn-ghost btn-sm rounded-full">Open</a></td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% else %}
-    <div class="rounded-[1.75rem] bg-primary text-primary-content p-12 text-center border-2 border-primary shadow-[8px_8px_0_0_#e0745e]">
-      <p class="ink-serif text-3xl mb-2">Nothing here yet.</p>
-      <p class="text-primary-content/70 mb-6">Suspiciously empty. Go make something.</p>
-      <a href="{% url 'jobs:create' %}" class="btn btn-secondary rounded-full px-7 border-2 border-primary-content/20">Create your first job</a>
-    </div>
-    {% endif %}
+<div class="flex items-end justify-between gap-4 flex-wrap mb-6">
+  <div>
+    <span class="sticker sticker--coral mb-3">the queue of destiny</span>
+    <h1 class="ink-serif text-3xl md:text-4xl mt-3">Your jobs</h1>
   </div>
-</section>
-{% endblock content %}
+  <a href="{% url 'jobs:create' %}" class="btn btn-primary rounded-full px-6 border-2 border-primary">New job</a>
+</div>
+
+<form method="get" action="{% url 'jobs:list' %}"
+      class="flex flex-col sm:flex-row gap-3 mb-6"
+      hx-get="{% url 'jobs:list' %}"
+      hx-target="#jobs-results"
+      hx-swap="innerHTML"
+      hx-trigger="input changed delay:300ms from:#job-search, change from:#job-status, submit"
+      hx-indicator="#jobs-loading">
+  <label class="input input-bordered flex items-center gap-2 flex-1" for="job-search">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+    <input id="job-search" type="search" name="q" value="{{ q }}" class="grow" placeholder="Search by file name, error or job #" aria-label="Search jobs">
+  </label>
+  <select id="job-status" name="status" class="select w-full sm:w-48" aria-label="Filter by status">
+    <option value="">All statuses</option>
+    {% for value, label in status_choices %}
+    <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-outline rounded-full px-5 border-2 border-primary">Filter</button>
+  <span id="jobs-loading" class="htmx-indicator loading loading-spinner loading-md text-primary self-center" role="status" aria-label="Loading"></span>
+</form>
+
+<div id="jobs-results" aria-live="polite">
+  {% include 'jobs/partials/_results.html' %}
+</div>
+{% endblock %}

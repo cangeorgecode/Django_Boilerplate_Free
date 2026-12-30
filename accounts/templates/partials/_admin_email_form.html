@@ -1,0 +1,26 @@
+<form method="post" action="{% url 'admin_send_email' %}"
+      class="rounded-2xl border-2 border-primary bg-base-100 p-6 md:p-8 space-y-5"
+      hx-post="{% url 'admin_send_email' %}"
+      hx-target="#admin-email-wrap"
+      hx-swap="innerHTML"
+      hx-disabled-elt="find button[type='submit']"
+      hx-indicator="#admin-email-spinner">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    {% include 'components/alert.html' with variant='error' message=form.non_field_errors.0 %}
+  {% endif %}
+
+  <p class="text-sm text-base-content/65">{{ user_count }} active user(s) on this site. Emails are sent individually to each recipient.</p>
+
+  <div class="grid sm:grid-cols-2 gap-4">
+    {% include 'components/form_field.html' with field=form.recipients_mode %}
+    {% include 'components/form_field.html' with field=form.subject %}
+  </div>
+  {{ form.user_ids }}
+  {% include 'components/form_field.html' with field=form.body %}
+
+  <div class="flex items-center justify-end gap-3">
+    <span id="admin-email-spinner" class="htmx-indicator loading loading-spinner loading-sm text-primary" role="status" aria-label="Sending"></span>
+    <button type="submit" class="btn btn-primary rounded-full px-7 border-2 border-primary">Send</button>
+  </div>
+</form>

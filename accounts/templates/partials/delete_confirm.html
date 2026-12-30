@@ -1,22 +1,17 @@
-<div class="p-4 bg-gray-800 border border-gray-700 rounded-lg">
-  <p class="text-white">Are you sure you want to delete your account, {{ user.username }}?</p>
-  <div class="mt-4 flex space-x-4">
-    <button 
-      class="px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg"
-      hx-post="{% url 'profile_delete' %}" 
-      hx-target="body" 
-      hx-swap="innerHTML"
-      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
-    >
-      Confirm
-    </button>
-    <button 
-      class="px-4 py-2 text-sm font-semibold text-gray-400 border border-gray-400 hover:bg-gray-700 rounded-lg"
-      hx-get="#" 
-      hx-target="#delete-modal" 
-      hx-swap="innerHTML"
-    >
-      Cancel
-    </button>
+<dialog class="modal modal-open" aria-labelledby="delete-account-title">
+  <div class="modal-box border-2 border-primary rounded-2xl max-w-md">
+    <h3 id="delete-account-title" class="ink-serif text-xl">Delete your account?</h3>
+    <p class="py-3 text-sm text-base-content/70">
+      This permanently deletes <span class="font-bold">{{ user.email|default:user.username }}</span> and everything attached to it. There is no undo.
+    </p>
+    <div class="modal-action">
+      <button type="button" class="btn btn-ghost rounded-full"
+              onclick="this.closest('dialog').remove()">Cancel</button>
+      <button type="button" class="btn btn-error rounded-full"
+              hx-post="{% url 'profile_delete' %}"
+              hx-target="body"
+              hx-swap="innerHTML">Yes, delete it</button>
+    </div>
   </div>
-</div>
+  <button type="button" class="modal-backdrop" aria-label="Close" onclick="this.closest('dialog').remove()">close</button>
+</dialog>

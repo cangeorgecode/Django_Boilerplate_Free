@@ -52,6 +52,56 @@ class JobViewTests(TestCase):
         response = self.client.get(reverse("jobs:list"))
         self.assertEqual(len(response.context["jobs"]), 1)
 
+    def test_search_by_id_and_status_filter(self):
+        done = Job.objects.create(user=self.user, status=Job.Status.DONE)
+        failed = Job.objects.create(user=self.user, status=Job.Status.FAILED, error="boom")
+        response = self.client.get(reverse("jobs:list"), {"q": str(done.pk)})
+        self.assertEqual([j.pk for j in response.context["jobs"]], [done.pk])
+        response = self.client.get(reverse("jobs:list"), {"status": "failed"})
+        self.assertEqual([j.pk for j in response.context["jobs"]], [failed.pk])
+
+    def test_search_returns_htmx_partial(self):
+        Job.objects.create(user=self.user, status=Job.Status.FAILED, error="needle")
+        response = self.client.get(
+            reverse("jobs:list") + "?q=needle",
+            HTTP_HX_REQUEST="true",
+            HTTP_HX_TARGET="jobs-results",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "<html")
+        self.assertContains(response, "failed")
+        self.assertContains(response, "1 match")
+
+    def test_pagination_splits_into_pages(self):
+        for _ in range(12):
+            Job.objects.create(user=self.user)
+        response = self.client.get(reverse("jobs:list"))
+        self.assertEqual(len(response.context["jobs"]), 10)
+        self.assertContains(response, "Page 1 of 2")
+        response = self.client.get(reverse("jobs:list"), {"page": 2})
+        self.assertEqual(len(response.context["jobs"]), 2)
+
+    def test_htmx_invalid_form_swaps_form_fragment(self):
+        response = self.client.post(
+            reverse("jobs:create"),
+            {"input_file": "999999"},
+            HTTP_HX_REQUEST="true",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "<html")
+        self.assertContains(response, "Select a valid choice")
+
+    def test_htmx_valid_form_redirects_with_hx_redirect(self):
+        with patch("jobs.views.process_upload.delay"):
+            response = self.client.post(
+                reverse("jobs:create"),
+                {"input_file": ""},
+                HTTP_HX_REQUEST="true",
+            )
+        self.assertEqual(response.status_code, 204)
+        job = Job.objects.get(user=self.user)
+        self.assertEqual(response["HX-Redirect"], reverse("jobs:detail", args=[job.pk]))
+
 
 @TEST_SETTINGS
 class ExampleTaskTests(TestCase):

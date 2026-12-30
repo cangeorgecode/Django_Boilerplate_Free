@@ -33,7 +33,20 @@ class HomeView(View):
 
 @login_required
 def dashboard(request):
-    return render(request, 'core/dashboard.html')
+    from jobs.models import Job
+    from uploads.models import UploadedFile
+
+    jobs = Job.objects.filter(user=request.user)
+    return render(request, 'core/dashboard.html', {
+        'has_plan': request.user.has_active_subscription(),
+        'plan': request.user.current_plan(),
+        'files_count': UploadedFile.objects.filter(user=request.user).count(),
+        'ready_files_count': UploadedFile.objects.filter(
+            user=request.user, status=UploadedFile.Status.READY
+        ).count(),
+        'jobs_count': jobs.count(),
+        'active_jobs_count': jobs.filter(status__in=[Job.Status.QUEUED, Job.Status.RUNNING]).count(),
+    })
 
 
 def terms(request):

@@ -1,0 +1,37 @@
+{% if job.status == 'queued' or job.status == 'running' %}
+<div id="job-card"
+     hx-get="{% url 'jobs:detail' job.id %}"
+     hx-trigger="every 2s"
+     hx-select="#job-card"
+     hx-target="#job-card"
+     hx-swap="outerHTML">
+{% else %}
+<div id="job-card">
+{% endif %}
+  <div class="rounded-2xl border-2 border-primary bg-base-100 p-6 md:p-8">
+    <div class="flex items-center gap-3 flex-wrap">
+      {% include 'components/status_badge.html' with status=job.status %}
+      {% if job.status == 'queued' or job.status == 'running' %}
+      <span class="flex items-center gap-2 text-sm text-base-content/65">
+        <span class="loading loading-dots loading-sm"></span> auto-refreshing
+      </span>
+      {% endif %}
+      {% if job.input_file %}
+      <span class="text-sm text-base-content/70">{{ job.input_file.display_name }}</span>
+      {% endif %}
+    </div>
+
+    {% if job.error %}
+    <div class="mt-4">{% include 'components/alert.html' with variant='error' message=job.error %}</div>
+    {% endif %}
+
+    {% if job.status == 'done' %}
+    <p class="hand text-xl text-secondary mt-4">look at it. done. beautiful.</p>
+    {% endif %}
+
+    <dl class="mt-6 grid sm:grid-cols-2 gap-3 text-sm">
+      <div><dt class="text-base-content/55">Created</dt><dd class="font-semibold">{{ job.created_at|date:"M j, Y H:i" }}</dd></div>
+      <div><dt class="text-base-content/55">Updated</dt><dd class="font-semibold">{{ job.updated_at|date:"M j, Y H:i" }}</dd></div>
+    </dl>
+  </div>
+</div>

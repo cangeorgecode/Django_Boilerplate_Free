@@ -220,3 +220,43 @@ class SocialProofTests(TestCase):
             html = Client().get(reverse("home")).content.decode()
         self.assertNotIn("stars on GitHub", html)
         self.assertIn("Star it on GitHub", html)
+
+
+@TEST_SETTINGS
+class AppShellAndThemeTests(TestCase):
+    def setUp(self):
+        from unittest.mock import patch
+        self.user = User.objects.create_user("shell", email="shell@example.com", password="x")
+        self.client = Client()
+        self.client.force_login(self.user)
+        self._stars = patch("core.social.get_github_stars", return_value=1)
+        self._stars.start()
+        self.addCleanup(self._stars.stop)
+
+    def test_theme_toggle_and_init_script_on_public_pages(self):
+        html = Client().get(reverse("home")).content.decode()
+        self.assertIn('data-theme="atelier"', html)
+        self.assertIn("localStorage.getItem('djbp-theme')", html)
+        self.assertIn("data-theme-toggle", html)
+        self.assertIn("atelier-dark", html)
+
+    def test_app_pages_use_sidebar_shell(self):
+        for url in (reverse("dashboard"), reverse("jobs:list"), reverse("uploads:upload"), reverse("billing:manage"), reverse("profile")):
+            html = self.client.get(url).content.decode()
+            self.assertIn('id="app-drawer"', html, url)
+            self.assertIn("drawer-side", html, url)
+            self.assertIn("data-theme-toggle", html, url)
+
+    def test_dashboard_shows_account_counts(self):
+        from jobs.models import Job
+        Job.objects.create(user=self.user)
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.context["jobs_count"], 1)
+        self.assertContains(response, "Welcome back, shell@example.com")
+
+    def test_forms_use_daisyui_widget_classes(self):
+        response = self.client.get(reverse("jobs:create"))
+        self.assertContains(response, 'class="select w-full"')
+        self.assertContains(response, 'hx-post="')
+        self.assertContains(response, "hx-disabled-elt")
+        self.assertContains(response, "htmx-indicator")

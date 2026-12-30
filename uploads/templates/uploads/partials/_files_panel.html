@@ -1,0 +1,55 @@
+<div class="rounded-2xl border-2 border-primary bg-base-100 p-5 md:p-6 mb-8">
+  <div class="flex justify-between items-center mb-3 gap-4">
+    <h2 class="ink-serif text-lg">Storage</h2>
+    <span class="text-sm text-base-content/65 font-medium whitespace-nowrap">
+      {{ used_bytes|filesizeformat }} of {{ quota_bytes|filesizeformat }} used
+    </span>
+  </div>
+  <progress class="progress progress-secondary w-full" value="{{ used_bytes }}" max="{{ quota_bytes }}"></progress>
+</div>
+
+<h2 class="ink-serif text-2xl mb-4">My files <span class="hand text-xl text-secondary">(your stuff)</span></h2>
+
+{% if files %}
+<div class="overflow-x-auto rounded-2xl border-2 border-primary bg-base-100">
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">File</th>
+        <th scope="col" class="hidden sm:table-cell">Size</th>
+        <th scope="col">Status</th>
+        <th scope="col"><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in files %}
+      <tr id="file-row-{{ f.pk }}" class="hover:bg-base-200/60">
+        <td>
+          <div class="font-bold">{{ f.display_name }}</div>
+          <div class="text-xs text-base-content/50">{{ f.created_at|date:"Y-m-d H:i" }}</div>
+          {% if f.reject_reason %}<div class="text-xs text-error font-medium">{{ f.reject_reason }}</div>{% endif %}
+        </td>
+        <td class="hidden sm:table-cell text-base-content/65 text-sm whitespace-nowrap">{{ f.size|filesizeformat }}</td>
+        <td>{% include 'components/status_badge.html' with status=f.status %}</td>
+        <td class="text-right">
+          <div class="flex justify-end items-center gap-1">
+            {% if f.status == 'ready' %}
+            <a class="btn btn-sm btn-outline rounded-full border-2 border-primary" href="{% url 'uploads:download' f.pk %}">Download</a>
+            {% endif %}
+            <button type="button"
+                    class="btn btn-sm btn-ghost text-error rounded-full"
+                    hx-get="{% url 'uploads:delete_confirm' f.pk %}"
+                    hx-target="#modal-root"
+                    hx-swap="innerHTML"
+                    hx-indicator="#delete-spinner-{{ f.pk }}">Delete</button>
+            <span id="delete-spinner-{{ f.pk }}" class="htmx-indicator loading loading-spinner loading-xs text-error" role="status" aria-label="Loading"></span>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  {% include 'components/empty_state.html' with title="No files yet." text="Upload your first one above and it will show up here." %}
+{% endif %}

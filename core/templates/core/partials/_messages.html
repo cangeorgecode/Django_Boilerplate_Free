@@ -1,0 +1,10 @@
+{% if messages %}
+<div class="mb-8 space-y-3" id="messages" aria-live="polite">
+    {% for message in messages %}
+        {% with variant=message.tags|default:'info' %}
+        {% if variant == 'debug' %}{% with variant='info' %}{% include 'components/alert.html' with variant=variant message=message %}{% endwith %}
+        {% else %}{% include 'components/alert.html' with variant=variant message=message %}{% endif %}
+        {% endwith %}
+    {% endfor %}
+</div>
+{% endif %}

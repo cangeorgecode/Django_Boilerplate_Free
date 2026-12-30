@@ -1,47 +1,42 @@
-{% extends 'core/base.html' %}
+{% extends 'core/base_app.html' %}
+
+{% block app_title %}My plan{% endblock %}
+{% block title %}Your plan — DJ Boilerplate{% endblock %}
 
 {% block content %}
-<section class="relative overflow-hidden">
-  <div class="blob bg-accent/60 -top-12 right-0 h-64 w-64"></div>
-  <div class="relative max-w-3xl mx-auto px-6 py-14">
-    <span class="sticker mb-6">no popups, we promise</span>
-    <h1 class="ink-serif text-4xl md:text-5xl mt-4 mb-10">Your Plan <span class="hand text-2xl text-secondary">(allegedly)</span></h1>
+<div class="mb-8">
+  <span class="sticker mb-3">no popups, we promise</span>
+  <h1 class="ink-serif text-3xl md:text-4xl mt-3">Your Plan <span class="hand text-2xl text-secondary">(allegedly)</span></h1>
+</div>
 
-    {% if subscriptions %}
-      {% for subscription in subscriptions %}
-      <div class="rounded-[1.75rem] border-2 border-primary bg-base-100 p-8 mb-8 brutal">
-        <div class="flex items-center justify-between flex-wrap gap-4">
-          <div>
-            <div class="flex items-center gap-3">
-              <h2 class="ink-serif text-2xl">{{ subscription.plan|title|default:"Plan" }}</h2>
-              {% if subscription.status == "active" or subscription.status == "trialing" %}
-                <span class="rounded-full bg-success/20 text-success text-xs font-bold px-3 py-1 border border-success/40">{{ subscription.status }}</span>
-              {% elif subscription.status == "past_due" %}
-                <span class="rounded-full bg-warning/30 text-warning-content text-xs font-bold px-3 py-1 border border-warning/50">{{ subscription.status }}</span>
-              {% else %}
-                <span class="rounded-full bg-error/20 text-error text-xs font-bold px-3 py-1 border border-error/40">{{ subscription.status }}</span>
-              {% endif %}
-            </div>
-            <p class="text-sm text-base-content/65 mt-2">
-              {% if subscription.current_period_end %}{% if subscription.cancel_at_period_end %}Cancels{% else %}Renews{% endif %} {{ subscription.current_period_end|date:"M j, Y" }}{% endif %}
-            </p>
-          </div>
-          {% if has_customer %}
-          <form method="post" action="{% url 'billing:portal' %}">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-primary btn-sm rounded-full px-5 border-2 border-primary">Manage billing</button>
-          </form>
-          {% endif %}
+{% if subscriptions %}
+  <div class="space-y-4">
+  {% for subscription in subscriptions %}
+  <div class="rounded-2xl border-2 border-primary bg-base-100 p-6 md:p-8">
+    <div class="flex items-center justify-between flex-wrap gap-4">
+      <div>
+        <div class="flex items-center gap-3">
+          <h2 class="ink-serif text-2xl">{{ subscription.plan|title|default:"Plan" }}</h2>
+          {% include 'components/status_badge.html' with status=subscription.status %}
         </div>
+        <p class="text-sm text-base-content/65 mt-2">
+          {% if subscription.current_period_end %}
+            {% if subscription.cancel_at_period_end %}Cancels{% else %}Renews{% endif %} {{ subscription.current_period_end|date:"M j, Y" }}
+          {% endif %}
+        </p>
       </div>
-      {% endfor %}
-    {% else %}
-      <div class="rounded-[1.75rem] bg-primary text-primary-content p-10 text-center border-2 border-primary shadow-[8px_8px_0_0_#e0745e]">
-        <p class="ink-serif text-3xl mb-2">No subscription yet.</p>
-        <p class="text-primary-content/70 mb-6">Bold move. The free tier is just this page, though.</p>
-        <a href="{% url 'billing:pricing' %}" class="btn btn-secondary rounded-full px-7 border-2 border-primary-content/20">Fine, show me plans</a>
-      </div>
-    {% endif %}
+      {% if has_customer %}
+      <form method="post" action="{% url 'billing:portal' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary btn-sm rounded-full px-5 border-2 border-primary">Manage billing</button>
+      </form>
+      {% endif %}
+    </div>
   </div>
-</section>
-{% endblock content %}
+  {% endfor %}
+  </div>
+{% else %}
+  {% url 'billing:pricing' as pricing_url %}
+  {% include 'components/empty_state.html' with title="No subscription yet." text="Bold move. The free tier is just this page, though." cta_url=pricing_url cta_label="Fine, show me plans" %}
+{% endif %}
+{% endblock %}

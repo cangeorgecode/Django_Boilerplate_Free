@@ -1,0 +1,7 @@
+{% comment %}params: variant (success|error|warning|info), message, optional link_url/link_label{% endcomment %}
+<div role="alert" class="alert alert-{{ variant|default:'info' }} border-2 border-primary/70 rounded-2xl font-medium text-sm">
+    <span>
+        {{ message }}
+        {% if link_url %}<a href="{{ link_url }}" class="link font-bold ml-1">{{ link_label|default:"Open" }}</a>{% endif %}
+    </span>
+</div>

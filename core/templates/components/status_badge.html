@@ -1,0 +1,12 @@
+{% comment %}params: status — maps job/upload statuses to a DaisyUI badge.{% endcomment %}
+{% if status == 'done' or status == 'ready' or status == 'active' or status == 'trialing' %}
+<span class="badge badge-success badge-sm font-bold">{{ status }}</span>
+{% elif status == 'failed' or status == 'rejected' or status == 'canceled' %}
+<span class="badge badge-error badge-sm font-bold">{{ status }}</span>
+{% elif status == 'past_due' or status == 'warning' %}
+<span class="badge badge-warning badge-sm font-bold">{{ status }}</span>
+{% elif status == 'running' or status == 'pending' %}
+<span class="badge badge-accent badge-sm font-bold">{{ status }}</span>
+{% else %}
+<span class="badge badge-outline badge-sm font-bold">{{ status }}</span>
+{% endif %}

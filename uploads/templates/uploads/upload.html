@@ -1,89 +1,49 @@
-{% extends 'core/base.html' %}
+{% extends 'core/base_app.html' %}
 
+{% block app_title %}Uploads{% endblock %}
 {% block title %}Upload files — DJ Boilerplate{% endblock %}
 
 {% block content %}
 <section id="upload-root"
-         class="relative overflow-hidden"
          data-initiate-url="{% url 'uploads:initiate' %}"
          data-complete-url="{% url 'uploads:complete' %}"
          data-max-upload-bytes="{{ max_upload_bytes }}"
          data-quota-remaining="{{ remaining_bytes }}">
-  <div class="blob bg-accent/60 -top-10 right-0 h-64 w-64"></div>
-  <div class="relative max-w-4xl mx-auto px-6 py-14 space-y-12">
 
-    <div>
-      <span class="sticker sticker--coral mb-6">drop it like it's hot (it's a file)</span>
-      <h1 class="ink-serif text-4xl md:text-5xl mt-4 mb-3">Upload a file</h1>
-      <p class="text-base-content/70 mb-8">
-        Allowed: {{ allowed_extensions|join:", " }} — up to {{ max_upload_bytes|filesizeformat }}.
-        Anything else gets judged silently.
-      </p>
-
-      <label for="file-input"
-             class="flex flex-col items-center justify-center gap-3 w-full p-12 rounded-[1.75rem] border-2 border-dashed border-primary/60 bg-base-200/70 cursor-pointer hover:border-secondary hover:bg-accent/40 transition-colors">
-        <span class="h-12 w-12 rounded-full swatch-strip border-2 border-primary"></span>
-        <span class="text-base font-bold">Click to choose a file</span>
-        <span class="hand text-lg text-secondary">(drag and drop also works if you're fancy)</span>
-      </label>
-      <input type="file" id="file-input" class="hidden" accept="{{ allowed_extensions|join:',' }}">
-
-      <div id="progress-wrap" class="hidden mt-6 space-y-2">
-        <progress id="upload-progress" class="progress progress-primary w-full" value="0" max="100"></progress>
-        <p class="text-sm text-base-content/65" id="upload-status">Preparing…</p>
-      </div>
-      <div id="upload-error" class="hidden mt-4 rounded-2xl border-2 border-error bg-error/15 text-error px-5 py-3 text-sm font-medium"></div>
-    </div>
-
-    <div class="rounded-[1.75rem] border-2 border-primary bg-base-100 p-8 brutal">
-      <div class="flex justify-between items-center mb-3">
-        <h2 class="ink-serif text-xl">Storage</h2>
-        <span class="text-sm text-base-content/65 font-medium">
-          {{ used_bytes|filesizeformat }} of {{ quota_bytes|filesizeformat }} used
-        </span>
-      </div>
-      <progress class="progress progress-secondary w-full" value="{{ used_bytes }}" max="{{ quota_bytes }}"></progress>
-    </div>
-
-    <div>
-      <h2 class="ink-serif text-2xl md:text-3xl mb-6">My files <span class="hand text-xl text-secondary">(your stuff)</span></h2>
-      {% if files %}
-      <div class="overflow-x-auto rounded-[1.75rem] border-2 border-primary bg-base-100">
-        <table class="table w-full">
-          <thead><tr class="text-base-content/50 text-xs uppercase tracking-wider"><th>File</th><th>Size</th><th>Status</th><th></th></tr></thead>
-          <tbody>
-            {% for f in files %}
-            <tr id="file-row-{{ f.pk }}" class="border-t-2 border-primary/10">
-              <td>
-                <div class="font-bold">{{ f.display_name }}</div>
-                <div class="text-xs text-base-content/50">{{ f.created_at|date:"Y-m-d H:i" }}</div>
-                {% if f.reject_reason %}<div class="text-xs text-error font-medium">{{ f.reject_reason }}</div>{% endif %}
-              </td>
-              <td class="text-base-content/65">{{ f.size|filesizeformat }}</td>
-              <td>
-                {% if f.status == 'ready' %}<span class="rounded-full bg-success/20 text-success text-xs font-bold px-3 py-1 border border-success/40">Ready</span>
-                {% elif f.status == 'pending' %}<span class="rounded-full bg-accent text-accent-content text-xs font-bold px-3 py-1 border border-primary/30">Pending</span>
-                {% else %}<span class="rounded-full bg-error/20 text-error text-xs font-bold px-3 py-1 border border-error/40">Rejected</span>{% endif %}
-              </td>
-              <td class="text-right space-x-2 whitespace-nowrap">
-                {% if f.status == 'ready' %}
-                <a class="btn btn-sm btn-outline rounded-full border-2 border-primary" href="{% url 'uploads:download' f.pk %}">Download</a>
-                {% endif %}
-                <button class="btn btn-sm btn-ghost text-error rounded-full delete-btn" data-delete-url="{% url 'uploads:delete' f.pk %}">Delete</button>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      {% else %}
-      <p class="text-base-content/55">No files yet — upload your first one above.</p>
-      {% endif %}
-    </div>
-
+  <div class="mb-8">
+    <span class="sticker sticker--coral mb-3">drop it like it's hot (it's a file)</span>
+    <h1 class="ink-serif text-3xl md:text-4xl mt-3 mb-1">Upload a file</h1>
+    <p class="text-base-content/65">
+      Allowed: {{ allowed_extensions|join:", " }} — up to {{ max_upload_bytes|filesizeformat }}.
+      Anything else gets judged silently.
+    </p>
   </div>
-</section>
 
+  <div class="mb-8">
+    <label for="file-input"
+           class="flex flex-col items-center justify-center gap-3 w-full p-10 md:p-12 rounded-2xl border-2 border-dashed border-primary/60 bg-base-200/60 cursor-pointer hover:border-secondary hover:bg-accent/30 transition-colors">
+      <span class="h-12 w-12 rounded-full swatch-strip border-2 border-primary"></span>
+      <span class="text-base font-bold">Click to choose a file</span>
+      <span class="hand text-lg text-secondary">(drag and drop also works if you're fancy)</span>
+    </label>
+    <input type="file" id="file-input" class="hidden" accept="{{ allowed_extensions|join:',' }}">
+
+    <div id="progress-wrap" class="hidden mt-6 space-y-2">
+      <progress id="upload-progress" class="progress progress-primary w-full" value="0" max="100"></progress>
+      <p class="text-sm text-base-content/65" id="upload-status">Preparing…</p>
+    </div>
+    <div id="upload-error" class="hidden mt-4"></div>
+  </div>
+
+  <div id="files-panel">
+    {% include 'uploads/partials/_files_panel.html' %}
+  </div>
+
+  <div id="modal-root"></div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
 <script>
 (function () {
   var root = document.getElementById('upload-root');
@@ -99,7 +59,8 @@
     return m ? decodeURIComponent(m[1]) : '';
   }
   function showError(msg) {
-    errorBox.textContent = msg;
+    errorBox.innerHTML = '<div role="alert" class="alert alert-error border-2 border-primary/70 rounded-2xl text-sm font-medium"><span></span></div>';
+    errorBox.firstElementChild.firstElementChild.textContent = msg;
     errorBox.classList.remove('hidden');
   }
   function complete(uploadId, file) {
@@ -150,18 +111,6 @@
       })
       .catch(function (err) { showError(err.message); });
   });
-
-  document.querySelectorAll('.delete-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      if (!confirm('Delete this file?')) return;
-      fetch(btn.dataset.deleteUrl, {
-        method: 'POST',
-        headers: {'X-CSRFToken': csrfToken()}
-      }).then(function (r) {
-        if (r.ok) location.reload();
-      });
-    });
-  });
 })();
 </script>
-{% endblock content %}
+{% endblock %}

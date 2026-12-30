@@ -149,6 +149,13 @@ def download(request, file_id):
 
 
 @login_required
+@require_GET
+def delete_confirm(request, file_id):
+    upload = get_object_or_404(UploadedFile, pk=file_id, user=request.user)
+    return render(request, "uploads/partials/_delete_confirm.html", {"f": upload})
+
+
+@login_required
 @require_POST
 def delete(request, file_id):
     upload = get_object_or_404(UploadedFile, pk=file_id, user=request.user)
@@ -156,8 +163,14 @@ def delete(request, file_id):
         services.delete_file_bytes(upload)
     except Exception:
         logger.exception("delete failed for upload=%s", upload.pk)
+        if request.htmx:
+            return render(request, "components/alert.html", {
+                "variant": "error", "message": "Could not delete the file. Try again.",
+            }, status=200)
         return JsonResponse({"error": "could not delete file"}, status=500)
     upload.delete()
+    if request.htmx:
+        return render(request, "uploads/partials/_files_panel.html", _files_context(request))
     return JsonResponse({"deleted": True})
 
 
@@ -179,15 +192,22 @@ def my_assets(request):
     })
 
 
-@login_required
-@ensure_csrf_cookie
-def upload_page(request):
+def _files_context(request):
     files = UploadedFile.objects.filter(user=request.user).order_by("-created_at")[:50]
-    return render(request, "uploads/upload.html", {
+    return {
         "files": files,
         "quota_bytes": settings.MAX_STORAGE_BYTES_PER_USER,
         "used_bytes": services.user_usage_bytes(request.user),
         "remaining_bytes": services.quota_remaining_bytes(request.user),
+    }
+
+
+@login_required
+@ensure_csrf_cookie
+def upload_page(request):
+    context = _files_context(request)
+    context.update({
         "max_upload_bytes": settings.MAX_UPLOAD_BYTES,
         "allowed_extensions": sorted(settings.UPLOAD_ALLOWED_EXTENSIONS),
     })
+    return render(request, "uploads/upload.html", context)
