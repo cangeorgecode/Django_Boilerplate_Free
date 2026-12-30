@@ -194,3 +194,5 @@ db.sqlite3.*.bak
 
 # Internal planning docs
 django-boilerplate-revision-prd.md
+prd.md
+*.bak
