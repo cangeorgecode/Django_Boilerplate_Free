@@ -1,4 +1,4 @@
-# Django SaaS Boilerplate — Lean Core
+# DJ Boilerplate — Django boilerplate for solo SaaS developers
 
 A fresh-clone Django boilerplate with the infrastructure a small SaaS actually
 needs, and nothing else to delete.

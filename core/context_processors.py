@@ -2,18 +2,20 @@
 tags; everything else noindex. Public pages are home, terms and privacy."""
 from django.conf import settings
 
+SITE_NAME = "DJ Boilerplate"
+
 PUBLIC_PAGES = {
     "home": (
-        "Your SaaS Name — Simple software for your work",
-        "Your SaaS Name helps you get the job done with simple, reliable software.",
+        "DJ Boilerplate — Django boilerplate for solo SaaS developers",
+        "DJ Boilerplate is a Django SaaS starter with auth, Stripe subscriptions, Celery jobs, R2 uploads, tests and production checks already wired. Clone it and ship the product.",
     ),
     "terms": (
-        "Terms of Service — Your SaaS Name",
-        "The terms that apply when you use Your SaaS Name.",
+        f"Terms of Service — {SITE_NAME}",
+        f"The terms that apply when you use {SITE_NAME}.",
     ),
     "privacy": (
-        "Privacy Policy — Your SaaS Name",
-        "How Your SaaS Name handles your personal data.",
+        f"Privacy Policy — {SITE_NAME}",
+        f"How {SITE_NAME} handles your personal data.",
     ),
 }
 
@@ -23,7 +25,7 @@ def seo(request):
     url_name = getattr(match, "url_name", "") or ""
     title, description = PUBLIC_PAGES.get(
         url_name,
-        ("Your SaaS Name", "Simple software for your work."),
+        (SITE_NAME, "Django boilerplate for solo SaaS developers."),
     )
     path = request.path
     return {
@@ -31,5 +33,5 @@ def seo(request):
         "seo_description": description,
         "seo_canonical": f"{settings.BASE_URL.rstrip('/')}{path}",
         "seo_public": url_name in PUBLIC_PAGES,
-        "seo_site_name": "Your SaaS Name",
+        "seo_site_name": SITE_NAME,
     }
