@@ -15,7 +15,7 @@
         </h1>
         <p class="mt-6 text-lg text-base-content/75 max-w-xl leading-relaxed">
           Sign-in, Stripe subscriptions, background jobs, file uploads, security,
-          SEO and tests — already wired together in one repo, with 70 passing tests.
+          SEO and tests — already wired together in one repo, with 71 passing tests.
         </p>
         <p class="hand text-2xl text-secondary mt-4 -rotate-1">
           you bring the idea. we brought the plumbing.
@@ -23,7 +23,7 @@
 
         <div class="mt-8 flex flex-wrap items-center gap-4">
           <a href="{% url 'billing:pricing' %}" class="btn btn-primary btn-lg rounded-full px-8 border-2 border-primary shadow-[5px_5px_0_0_#e0745e] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[2px_2px_0_0_#e0745e] transition-all">Get the boilerplate</a>
-          <a href="#install" class="btn btn-ghost btn-lg rounded-full px-8 border-2 border-primary">How to install</a>
+          <a href="#workflow" class="btn btn-ghost btn-lg rounded-full px-8 border-2 border-primary">How it works</a>
         </div>
       </div>
 
@@ -78,14 +78,14 @@
       <div class="brutal rounded-[1.5rem] bg-base-100 p-6">
         <img src="{% static 'img/doodle-blob.svg' %}" alt="" class="w-12 mb-3 rotate-6">
         <h3 class="ink-serif text-xl">SEO and tests</h3>
-        <p class="text-base-content/75 mt-1 text-sm leading-relaxed">Unique titles, meta, canonical, Open Graph, sitemap and robots.txt — plus 70 tests covering the core.</p>
+        <p class="text-base-content/75 mt-1 text-sm leading-relaxed">Unique titles, meta, canonical, Open Graph, sitemap and robots.txt — plus tests covering the core.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="max-w-6xl mx-auto px-6 py-20">
-  <span class="sticker sticker--teal mb-4">the workflow</span>
+<section id="workflow" class="max-w-6xl mx-auto px-6 py-20">
+  <span class="sticker sticker--teal mb-4">how it works</span>
   <h2 class="ink-serif text-4xl md:text-5xl mt-2 mb-4">Idea to app, with an AI agent.</h2>
   <p class="text-base-content/75 max-w-2xl mb-10">
     DJ Boilerplate is built to be handed to an AI coding agent. The core is
@@ -111,7 +111,7 @@
     <div class="brutal rounded-[1.5rem] bg-base-100 p-6">
       <span class="hand text-3xl text-secondary">2</span>
       <h3 class="ink-serif text-xl mt-1 mb-1">Clone the boilerplate</h3>
-      <p class="text-base-content/75 text-sm leading-relaxed">Clone, install, migrate, run the tests. 70 tests pass before you change anything, so you know your baseline.</p>
+      <p class="text-base-content/75 text-sm leading-relaxed">Clone, install, migrate, run the tests. The suite passes before you change anything, so you know your baseline.</p>
     </div>
 
     <div class="hidden md:flex items-center justify-center text-secondary" aria-hidden="true">
@@ -127,69 +127,6 @@
       <p class="text-base-content/75 text-sm leading-relaxed">Give the agent the repo, <code>AGENTS.md</code> and our prompt. It adds your product as a new Django app and keeps the core intact.</p>
       <a href="{% url 'ai_prompt' %}" target="_blank" rel="noopener" class="btn btn-primary btn-sm rounded-full px-4 mt-4 border-2 border-primary">Open the AI prompt ↗</a>
     </div>
-  </div>
-
-  <div class="mt-8 rounded-[1.5rem] border-2 border-primary bg-accent/40 p-6">
-    <p class="text-sm text-base-content/85 leading-relaxed">
-      <strong>Straight answer on "slapping it on later":</strong> adding your
-      product on top of the boilerplate works today and is covered by the test
-      suite. The reverse — taking existing code and dropping the boilerplate on
-      top — is a manual port: copy your models and views into new apps and keep
-      the core. There is no one-command merge, because someone else's schema is
-      never quite the same shape.
-    </p>
-  </div>
-</section>
-
-<section id="install" class="border-y-2 border-primary bg-accent/40">
-  <div class="max-w-6xl mx-auto px-6 py-20">
-    <div class="grid lg:grid-cols-2 gap-12 items-center">
-      <div>
-        <span class="sticker sticker--coral mb-4">installation</span>
-        <h2 class="ink-serif text-4xl md:text-5xl mt-2 mb-4">Running in a few minutes.</h2>
-        <p class="text-base-content/75 mb-6">
-          In development it runs with zero external services: SQLite, local-disk
-          uploads, inline tasks and a console email backend. Add Redis, Postgres,
-          R2 and Stripe keys when you deploy.
-        </p>
-        <ol class="space-y-3 text-sm">
-          <li class="flex gap-3"><span class="font-bold text-secondary">1.</span> Clone the repo and create a virtualenv.</li>
-          <li class="flex gap-3"><span class="font-bold text-secondary">2.</span> Install <code>requirements.txt</code> and copy <code>.env.example</code> to <code>.env</code>.</li>
-          <li class="flex gap-3"><span class="font-bold text-secondary">3.</span> Migrate, run the tests, start the dev server.</li>
-        </ol>
-      </div>
-
-      <div class="rounded-[1.75rem] bg-primary text-primary-content p-7 border-2 border-primary shadow-[8px_8px_0_0_#e0745e] font-mono text-sm overflow-x-auto">
-        <div class="flex gap-2 mb-4">
-          <span class="h-3 w-3 rounded-full bg-secondary"></span>
-          <span class="h-3 w-3 rounded-full bg-accent"></span>
-          <span class="h-3 w-3 rounded-full bg-primary-content/40"></span>
-        </div>
-<pre class="leading-relaxed">python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-python manage.py migrate
-python manage.py test        <span class="text-accent"># 70 passing</span>
-python manage.py runserver   <span class="text-accent"># open localhost:8000</span></pre>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="max-w-6xl mx-auto px-6 py-16">
-  <div class="grid md:grid-cols-2 gap-10 items-start">
-    <div>
-      <span class="sticker sticker--sand mb-4">what's not included</span>
-      <h2 class="ink-serif text-4xl mt-2 mb-3">No junk drawer.</h2>
-      <p class="text-base-content/70">This boilerplate stays small on purpose.</p>
-    </div>
-    <ul class="space-y-3 text-base font-medium">
-      <li class="flex items-center gap-3"><span class="text-secondary font-bold">✕</span> credits, top-ups or one-off payments</li>
-      <li class="flex items-center gap-3"><span class="text-secondary font-bold">✕</span> a second payment provider next to Stripe</li>
-      <li class="flex items-center gap-3"><span class="text-secondary font-bold">✕</span> password login and reset emails</li>
-      <li class="flex items-center gap-3"><span class="text-secondary font-bold">✕</span> media or transcription pipelines</li>
-    </ul>
   </div>
 </section>
 
