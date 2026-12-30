@@ -3,21 +3,25 @@
 {% block title %}Upload files — YourSaaS{% endblock %}
 
 {% block content %}
-<section class="py-12" id="upload-root"
+<section id="upload-root"
+         class="relative overflow-hidden"
          data-initiate-url="{% url 'uploads:initiate' %}"
          data-complete-url="{% url 'uploads:complete' %}"
          data-max-upload-bytes="{{ max_upload_bytes }}"
          data-quota-remaining="{{ remaining_bytes }}">
-  <div class="max-w-3xl mx-auto px-6 space-y-10">
+  <div class="blob bg-accent/60 -top-10 right-0 h-64 w-64"></div>
+  <div class="relative max-w-4xl mx-auto px-6 py-14 space-y-12">
 
     <div>
-      <h1 class="text-3xl font-bold mb-2">Upload a file</h1>
-      <p class="text-base-content/70 mb-6">
+      <p class="eyebrow text-secondary">Files</p>
+      <h1 class="ink-serif text-4xl mt-3 mb-3">Upload a file</h1>
+      <p class="text-base-content/65 mb-8">
         Allowed: {{ allowed_extensions|join:", " }} — up to {{ max_upload_bytes|filesizeformat }}.
       </p>
 
       <label for="file-input"
-             class="flex flex-col items-center justify-center gap-2 w-full p-10 rounded-2xl border-2 border-dashed border-base-300 bg-base-200/50 cursor-pointer hover:border-primary hover:bg-base-200 transition-colors">
+             class="flex flex-col items-center justify-center gap-3 w-full p-12 rounded-[1.75rem] border-2 border-dashed hairline bg-base-200/60 cursor-pointer hover:border-secondary hover:bg-base-200 transition-colors">
+        <span class="h-10 w-10 rounded-full swatch-strip"></span>
         <span class="text-sm font-semibold">Click to choose a file</span>
       </label>
       <input type="file" id="file-input" class="hidden" accept="{{ allowed_extensions|join:',' }}">
@@ -26,46 +30,44 @@
         <progress id="upload-progress" class="progress progress-primary w-full" value="0" max="100"></progress>
         <p class="text-sm text-base-content/60" id="upload-status">Preparing…</p>
       </div>
-      <div id="upload-error" class="hidden mt-4 alert alert-error"></div>
+      <div id="upload-error" class="hidden mt-4 rounded-2xl bg-error/15 text-error px-5 py-3 text-sm"></div>
     </div>
 
-    <div class="card bg-base-200">
-      <div class="card-body">
-        <div class="flex justify-between items-center mb-2">
-          <h2 class="card-title text-lg">Storage</h2>
-          <span class="text-sm text-base-content/60">
-            {{ used_bytes|filesizeformat }} of {{ quota_bytes|filesizeformat }} used
-          </span>
-        </div>
-        <progress class="progress progress-primary w-full" value="{{ used_bytes }}" max="{{ quota_bytes }}"></progress>
+    <div class="rounded-[1.75rem] border hairline bg-base-200/60 p-8">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="ink-serif text-xl">Storage</h2>
+        <span class="text-sm text-base-content/60">
+          {{ used_bytes|filesizeformat }} of {{ quota_bytes|filesizeformat }} used
+        </span>
       </div>
+      <progress class="progress progress-secondary w-full" value="{{ used_bytes }}" max="{{ quota_bytes }}"></progress>
     </div>
 
     <div>
-      <h2 class="text-xl font-bold mb-4">My files</h2>
+      <h2 class="ink-serif text-2xl mb-6">My files</h2>
       {% if files %}
-      <div class="overflow-x-auto rounded-2xl border border-base-300">
+      <div class="overflow-x-auto rounded-[1.75rem] border hairline bg-base-200/60">
         <table class="table w-full">
-          <thead><tr><th>File</th><th>Size</th><th>Status</th><th></th></tr></thead>
+          <thead><tr class="text-base-content/50 text-xs uppercase tracking-wider"><th>File</th><th>Size</th><th>Status</th><th></th></tr></thead>
           <tbody>
             {% for f in files %}
-            <tr id="file-row-{{ f.pk }}">
+            <tr id="file-row-{{ f.pk }}" class="border-t hairline">
               <td>
                 <div class="font-medium">{{ f.display_name }}</div>
                 <div class="text-xs text-base-content/50">{{ f.created_at|date:"Y-m-d H:i" }}</div>
                 {% if f.reject_reason %}<div class="text-xs text-error">{{ f.reject_reason }}</div>{% endif %}
               </td>
-              <td>{{ f.size|filesizeformat }}</td>
+              <td class="text-base-content/60">{{ f.size|filesizeformat }}</td>
               <td>
-                {% if f.status == 'ready' %}<span class="badge badge-success">Ready</span>
-                {% elif f.status == 'pending' %}<span class="badge badge-warning">Pending</span>
-                {% else %}<span class="badge badge-error">Rejected</span>{% endif %}
+                {% if f.status == 'ready' %}<span class="rounded-full bg-success/15 text-success text-xs font-semibold px-3 py-1">Ready</span>
+                {% elif f.status == 'pending' %}<span class="rounded-full bg-accent text-accent-content text-xs font-semibold px-3 py-1">Pending</span>
+                {% else %}<span class="rounded-full bg-error/15 text-error text-xs font-semibold px-3 py-1">Rejected</span>{% endif %}
               </td>
               <td class="text-right space-x-2 whitespace-nowrap">
                 {% if f.status == 'ready' %}
-                <a class="btn btn-sm btn-outline" href="{% url 'uploads:download' f.pk %}">Download</a>
+                <a class="btn btn-sm btn-outline rounded-full" href="{% url 'uploads:download' f.pk %}">Download</a>
                 {% endif %}
-                <button class="btn btn-sm btn-ghost text-error delete-btn" data-delete-url="{% url 'uploads:delete' f.pk %}">Delete</button>
+                <button class="btn btn-sm btn-ghost text-error rounded-full delete-btn" data-delete-url="{% url 'uploads:delete' f.pk %}">Delete</button>
               </td>
             </tr>
             {% endfor %}

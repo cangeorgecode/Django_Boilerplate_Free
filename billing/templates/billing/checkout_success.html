@@ -1,14 +1,12 @@
 {% extends 'core/base.html' %}
 
 {% block content %}
-<section class="py-24">
-  <div class="max-w-xl mx-auto px-6 text-center">
-    <div class="text-6xl mb-6">🎉</div>
-    <h1 class="text-3xl md:text-4xl font-bold mb-4">You're all set!</h1>
-    <p class="text-lg text-base-content/70 mb-8">
-      Your subscription is being activated. It may take a moment to show up — refresh if it doesn't.
-    </p>
-    <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg">Go to Dashboard</a>
-  </div>
+<section class="max-w-xl mx-auto px-6 py-24 text-center">
+  <div class="h-10 w-10 rounded-full swatch-strip mx-auto mb-8"></div>
+  <h1 class="ink-serif text-4xl mb-4">You're all set!</h1>
+  <p class="text-base-content/65 mb-8">
+    Your subscription is being activated. It may take a moment to show up — refresh if it doesn't.
+  </p>
+  <a href="{% url 'dashboard' %}" class="btn btn-primary rounded-full px-8">Go to Dashboard</a>
 </section>
 {% endblock content %}

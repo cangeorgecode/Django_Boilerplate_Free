@@ -1,25 +1,23 @@
 {% extends 'core/base.html' %}
 
 {% block content %}
-<section class="py-12">
-  <div class="max-w-2xl mx-auto px-6">
-    <h1 class="text-3xl font-bold mb-2">Create a job</h1>
-    <p class="text-base-content/70 mb-8">
+<section class="relative overflow-hidden">
+  <div class="blob bg-accent/60 -top-10 right-0 h-64 w-64"></div>
+  <div class="relative max-w-3xl mx-auto px-6 py-14">
+    <p class="eyebrow text-secondary">Jobs</p>
+    <h1 class="ink-serif text-4xl mt-3 mb-3">Create a job</h1>
+    <p class="text-base-content/65 mb-10">
       Pick an uploaded file (optional) and queue a background job. The example
       worker marks it done; replace the task with your own work.
     </p>
-    <form method="post" class="card bg-base-200 shadow-xl">
-      <div class="card-body">
-        {% csrf_token %}
-        {{ form.non_field_errors }}
-        <div class="form-control">
-          <label class="label"><span class="label-text">{{ form.input_file.label }}</span></label>
-          {{ form.input_file }}
-          {{ form.input_file.errors }}
-        </div>
-        <div class="card-actions justify-end mt-6">
-          <button type="submit" class="btn btn-primary">Queue job</button>
-        </div>
+    <form method="post" class="rounded-[1.75rem] border hairline bg-base-200/70 p-8">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <label class="block text-sm font-medium mb-2">{{ form.input_file.label }}</label>
+      {{ form.input_file }}
+      {{ form.input_file.errors }}
+      <div class="mt-8 flex justify-end">
+        <button type="submit" class="btn btn-primary rounded-full px-7">Queue job</button>
       </div>
     </form>
   </div>

@@ -1,38 +1,32 @@
 {% extends 'core/base.html' %}
 
 {% block content %}
-<section class="py-12">
-  <div class="max-w-4xl mx-auto px-6">
-    <h1 class="text-3xl font-bold mb-8">Dashboard</h1>
+<section class="relative overflow-hidden">
+  <div class="blob bg-accent/60 -top-10 right-10 h-64 w-64"></div>
+  <div class="relative max-w-6xl mx-auto px-6 py-14">
+    <p class="eyebrow text-secondary">Workspace</p>
+    <h1 class="ink-serif text-4xl mt-3 mb-10">Dashboard</h1>
 
-    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <a href="{% url 'uploads:upload' %}" class="card bg-base-200 shadow-xl hover:shadow-2xl transition-all">
-        <div class="card-body items-center text-center">
-          <div class="text-5xl mb-3">📤</div>
-          <h2 class="card-title">Upload files</h2>
-          <p class="text-sm text-base-content/70">Add files to your library.</p>
-        </div>
+    <div class="grid sm:grid-cols-2 gap-6">
+      <a href="{% url 'uploads:upload' %}" class="group rounded-[1.75rem] border hairline bg-base-200/70 p-8 hover:-translate-y-1 transition-transform">
+        <span class="eyebrow text-secondary">Files</span>
+        <h2 class="ink-serif text-2xl mt-3">Upload files</h2>
+        <p class="text-base-content/65 mt-2">Add files to your library.</p>
       </a>
-      <a href="{% url 'jobs:create' %}" class="card bg-base-200 shadow-xl hover:shadow-2xl transition-all">
-        <div class="card-body items-center text-center">
-          <div class="text-5xl mb-3">🎬</div>
-          <h2 class="card-title">Create a job</h2>
-          <p class="text-sm text-base-content/70">Queue a background job.</p>
-        </div>
+      <a href="{% url 'jobs:create' %}" class="group rounded-[1.75rem] bg-accent text-accent-content p-8 hover:-translate-y-1 transition-transform">
+        <span class="eyebrow text-primary/70">Jobs</span>
+        <h2 class="ink-serif text-2xl mt-3">Create a job</h2>
+        <p class="text-primary/70 mt-2">Queue a background job.</p>
       </a>
-      <a href="{% url 'jobs:list' %}" class="card bg-base-200 shadow-xl hover:shadow-2xl transition-all">
-        <div class="card-body items-center text-center">
-          <div class="text-5xl mb-3">📼</div>
-          <h2 class="card-title">My jobs</h2>
-          <p class="text-sm text-base-content/70">Track jobs and results.</p>
-        </div>
+      <a href="{% url 'jobs:list' %}" class="group rounded-[1.75rem] border hairline bg-base-200/70 p-8 hover:-translate-y-1 transition-transform">
+        <span class="eyebrow text-secondary">Jobs</span>
+        <h2 class="ink-serif text-2xl mt-3">My jobs</h2>
+        <p class="text-base-content/65 mt-2">Track jobs and results.</p>
       </a>
-      <a href="{% url 'billing:manage' %}" class="card bg-base-200 shadow-xl hover:shadow-2xl transition-all">
-        <div class="card-body items-center text-center">
-          <div class="text-5xl mb-3">💳</div>
-          <h2 class="card-title">My plan</h2>
-          <p class="text-sm text-base-content/70">Your plan, billing and uploads.</p>
-        </div>
+      <a href="{% url 'billing:manage' %}" class="group rounded-[1.75rem] bg-primary text-primary-content p-8 hover:-translate-y-1 transition-transform">
+        <span class="eyebrow text-accent">Billing</span>
+        <h2 class="ink-serif text-2xl mt-3">My plan</h2>
+        <p class="text-primary-content/70 mt-2">Your plan, billing and uploads.</p>
       </a>
     </div>
   </div>

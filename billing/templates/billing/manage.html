@@ -1,46 +1,44 @@
 {% extends 'core/base.html' %}
 
 {% block content %}
-<section class="py-16">
-  <div class="max-w-3xl mx-auto px-6">
-    <h1 class="text-3xl md:text-4xl font-bold mb-8">Your Plan</h1>
+<section class="relative overflow-hidden">
+  <div class="blob bg-accent/60 -top-12 right-0 h-64 w-64"></div>
+  <div class="relative max-w-3xl mx-auto px-6 py-14">
+    <p class="eyebrow text-secondary">Billing</p>
+    <h1 class="ink-serif text-4xl mt-3 mb-10">Your Plan</h1>
 
     {% if subscriptions %}
       {% for subscription in subscriptions %}
-      <div class="card bg-base-200 shadow-xl mb-6">
-        <div class="card-body">
-          <div class="flex items-center justify-between flex-wrap gap-4">
-            <div>
-              <h2 class="card-title">
-                {{ subscription.plan|title|default:"Plan" }}
-                {% if subscription.status == "active" or subscription.status == "trialing" %}
-                  <div class="badge badge-success">{{ subscription.status }}</div>
-                {% elif subscription.status == "past_due" %}
-                  <div class="badge badge-warning">{{ subscription.status }}</div>
-                {% else %}
-                  <div class="badge badge-error">{{ subscription.status }}</div>
-                {% endif %}
-              </h2>
-              <p class="text-sm text-base-content/60">
-                {% if subscription.current_period_end %}{% if subscription.cancel_at_period_end %}Cancels{% else %}Renews{% endif %} {{ subscription.current_period_end|date:"M j, Y" }}{% endif %}
-              </p>
+      <div class="rounded-[1.75rem] border hairline bg-base-200/70 p-8 mb-6">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+          <div>
+            <div class="flex items-center gap-3">
+              <h2 class="ink-serif text-2xl">{{ subscription.plan|title|default:"Plan" }}</h2>
+              {% if subscription.status == "active" or subscription.status == "trialing" %}
+                <span class="rounded-full bg-success/15 text-success text-xs font-semibold px-3 py-1">{{ subscription.status }}</span>
+              {% elif subscription.status == "past_due" %}
+                <span class="rounded-full bg-warning/20 text-warning-content text-xs font-semibold px-3 py-1">{{ subscription.status }}</span>
+              {% else %}
+                <span class="rounded-full bg-error/15 text-error text-xs font-semibold px-3 py-1">{{ subscription.status }}</span>
+              {% endif %}
             </div>
-            {% if has_customer %}
-            <form method="post" action="{% url 'billing:portal' %}">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-outline btn-sm">Manage billing</button>
-            </form>
-            {% endif %}
+            <p class="text-sm text-base-content/60 mt-2">
+              {% if subscription.current_period_end %}{% if subscription.cancel_at_period_end %}Cancels{% else %}Renews{% endif %} {{ subscription.current_period_end|date:"M j, Y" }}{% endif %}
+            </p>
           </div>
+          {% if has_customer %}
+          <form method="post" action="{% url 'billing:portal' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-sm rounded-full px-5">Manage billing</button>
+          </form>
+          {% endif %}
         </div>
       </div>
       {% endfor %}
     {% else %}
-      <div class="card bg-base-200 shadow-xl mb-6">
-        <div class="card-body items-center text-center">
-          <p class="text-lg text-base-content/70">No subscription yet.</p>
-          <a href="{% url 'billing:pricing' %}" class="btn btn-primary mt-4">See Plans</a>
-        </div>
+      <div class="rounded-[1.75rem] bg-primary text-primary-content p-10 text-center">
+        <p class="ink-serif text-2xl mb-6">No subscription yet.</p>
+        <a href="{% url 'billing:pricing' %}" class="btn btn-secondary rounded-full px-7">See Plans</a>
       </div>
     {% endif %}
   </div>

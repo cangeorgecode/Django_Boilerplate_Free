@@ -1,37 +1,46 @@
 {% extends 'core/base.html' %}
 
 {% block content %}
-<section class="py-16">
-  <div class="max-w-5xl mx-auto px-6 text-center">
-    <h1 class="text-4xl md:text-5xl font-bold mb-4">Simple plans. No surprises.</h1>
-    <p class="text-lg text-base-content/70 mb-12">Choose a monthly plan. Cancel anytime.</p>
+<section class="relative overflow-hidden">
+  <div class="blob bg-accent/70 -top-10 right-0 h-72 w-72"></div>
+  <div class="blob bg-secondary/50 top-40 -left-20 h-72 w-72"></div>
+
+  <div class="relative max-w-6xl mx-auto px-6 pt-16 pb-12">
+    <p class="eyebrow text-secondary">Pricing</p>
+    <h1 class="ink-serif text-4xl md:text-5xl mt-4 mb-4">Simple plans. No surprises.</h1>
+    <p class="text-base-content/65 max-w-xl">Choose a monthly plan. Cancel anytime.</p>
 
     {% if not billing_configured %}
-      <div class="alert alert-warning max-w-xl mx-auto mb-10 shadow-lg">
-        <span>Billing is not configured yet — checkouts are disabled until then.</span>
+      <div class="mt-8 max-w-xl rounded-2xl border border-warning/40 bg-warning/15 px-5 py-4 text-sm">
+        Billing is not configured yet — checkouts are disabled until then.
       </div>
     {% endif %}
+  </div>
 
-    <div class="grid md:grid-cols-3 gap-8 items-stretch">
+  <div class="relative max-w-6xl mx-auto px-6 pb-16">
+    <div class="grid md:grid-cols-3 gap-6 items-stretch">
       {% for plan in plan_cards %}
-      <div class="card shadow-xl {% if plan.badge %}border-2 border-primary ring-2 ring-primary/40{% else %}bg-base-200{% endif %}">
-        <div class="card-body items-center text-center">
+      <div class="rounded-[1.75rem] p-8 flex flex-col border hairline transition-transform duration-300 hover:-translate-y-1 {% if plan.badge %}bg-primary text-primary-content border-primary shadow-2xl shadow-primary/20{% else %}bg-base-200/70{% endif %}">
+        <div class="flex items-center justify-between">
+          <h3 class="ink-serif text-2xl">{{ plan.name }}</h3>
           {% if plan.badge %}
-            <div class="badge badge-primary absolute -top-3">{{ plan.badge }}</div>
+            <span class="rounded-full bg-secondary text-secondary-content text-xs font-semibold px-3 py-1">{{ plan.badge }}</span>
           {% endif %}
-          <h3 class="card-title text-2xl">{{ plan.name }}</h3>
-          <div class="text-5xl font-extrabold text-primary">${{ plan.monthly_usd }}<span class="text-base font-normal text-base-content/60">/mo</span></div>
-          <p class="text-sm text-base-content/70 mt-2">{{ plan.blurb }}</p>
-          <div class="mt-6 w-full">
-            {% if plan.configured %}
-            <form method="post" action="{% url 'billing:checkout' plan.slug %}">
-              {% csrf_token %}
-              <button type="submit" class="btn {% if plan.badge %}btn-primary{% else %}btn-outline{% endif %} btn-block">Choose {{ plan.name }}</button>
-            </form>
-            {% else %}
-            <button class="btn btn-disabled btn-block" disabled>Coming soon</button>
-            {% endif %}
-          </div>
+        </div>
+        <p class="text-sm mt-2 {% if plan.badge %}text-primary-content/70{% else %}text-base-content/60{% endif %}">{{ plan.blurb }}</p>
+        <div class="mt-8">
+          <span class="ink-serif text-5xl">${{ plan.monthly_usd }}</span>
+          <span class="text-sm {% if plan.badge %}text-primary-content/60{% else %}text-base-content/50{% endif %}">/mo</span>
+        </div>
+        <div class="mt-auto pt-8">
+          {% if plan.configured %}
+          <form method="post" action="{% url 'billing:checkout' plan.slug %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-block rounded-full {% if plan.badge %}btn-secondary{% else %}btn-primary{% endif %}">Choose {{ plan.name }}</button>
+          </form>
+          {% else %}
+          <button class="btn btn-block rounded-full btn-disabled" disabled>Coming soon</button>
+          {% endif %}
         </div>
       </div>
       {% endfor %}

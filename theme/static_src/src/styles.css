@@ -1,11 +1,99 @@
 @import "tailwindcss";
-@plugin "daisyui";
+@plugin "daisyui" {
+  themes: false;
+}
+
+/* "Atelier" palette: deep teal ink, coral, warm sand on paper. */
+@plugin "daisyui/theme" {
+  name: "atelier";
+  default: true;
+  color-scheme: light;
+
+  --color-base-100: #FBF5EC;
+  --color-base-200: #F4E8D8;
+  --color-base-300: #E7D4BB;
+  --color-base-content: #113E53;
+
+  --color-primary: #113E53;
+  --color-primary-content: #FBF5EC;
+
+  --color-secondary: #F1626B;
+  --color-secondary-content: #FFF7F1;
+
+  --color-accent: #EFC18F;
+  --color-accent-content: #113E53;
+
+  --color-neutral: #0C2E3E;
+  --color-neutral-content: #EFC18F;
+
+  --color-info: #3F7C93;
+  --color-info-content: #FBF5EC;
+  --color-success: #4A8B6F;
+  --color-success-content: #FBF5EC;
+  --color-warning: #E0A458;
+  --color-warning-content: #113E53;
+  --color-error: #D94F58;
+  --color-error-content: #FBF5EC;
+
+  --radius-selector: 2rem;
+  --radius-field: 0.9rem;
+  --radius-box: 1.5rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+}
 
 /**
   * A catch-all path to Django template files, JavaScript, and Python files
   * that contain Tailwind CSS classes and will be scanned by Tailwind to generate the final CSS file.
-  *
-  * If your final CSS file is not being updated after code changes, you may want to broaden or narrow
-  * the scope of this path.
   */
 @source "../../../**/*.{html,py,js}";
+
+/* --- Atelier helpers ---------------------------------------------------- */
+
+.ink-serif {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.grain {
+  position: relative;
+}
+.grain::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.hairline {
+  border-color: color-mix(in oklch, #113E53 14%, transparent);
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.swatch-strip {
+  background: linear-gradient(90deg, #F1626B 0 33%, #EFC18F 33% 66%, #113E53 66% 100%);
+}

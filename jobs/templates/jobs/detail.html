@@ -1,22 +1,26 @@
 {% extends 'core/base.html' %}
 
 {% block content %}
-<section class="py-12">
-  <div class="max-w-3xl mx-auto px-6">
-    <div class="flex items-center justify-between mb-8">
-      <h1 class="text-3xl font-bold">Job #{{ job.id }}</h1>
-      <a href="{% url 'jobs:list' %}" class="btn btn-ghost btn-sm">Back to list</a>
-    </div>
-    <div class="card bg-base-200 shadow-xl mb-6">
-      <div class="card-body">
-        <div class="flex items-center gap-4">
-          <span class="badge badge-lg {% if job.status == 'done' %}badge-success{% elif job.status == 'failed' %}badge-error{% else %}badge-info{% endif %}">{{ job.status }}</span>
-          {% if job.input_file %}<span class="text-sm text-base-content/70">{{ job.input_file.display_name }}</span>{% endif %}
-        </div>
-        {% if job.error %}<p class="text-error mt-2">{{ job.error }}</p>{% endif %}
+<section class="relative overflow-hidden">
+  <div class="blob bg-secondary/40 -top-10 right-0 h-64 w-64"></div>
+  <div class="relative max-w-3xl mx-auto px-6 py-14">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <p class="eyebrow text-secondary">Job</p>
+        <h1 class="ink-serif text-4xl mt-3">Job #{{ job.id }}</h1>
       </div>
+      <a href="{% url 'jobs:list' %}" class="btn btn-ghost btn-sm rounded-full">Back to list</a>
     </div>
-    <a href="{% url 'jobs:detail' job.id %}" class="btn btn-outline btn-sm">Refresh</a>
+    <div class="rounded-[1.75rem] border hairline bg-base-200/70 p-8 mb-6">
+      <div class="flex items-center gap-4">
+        {% if job.status == 'done' %}<span class="rounded-full bg-success/15 text-success text-sm font-semibold px-4 py-1">done</span>
+        {% elif job.status == 'failed' %}<span class="rounded-full bg-error/15 text-error text-sm font-semibold px-4 py-1">failed</span>
+        {% else %}<span class="rounded-full bg-accent text-accent-content text-sm font-semibold px-4 py-1">{{ job.status }}</span>{% endif %}
+        {% if job.input_file %}<span class="text-sm text-base-content/65">{{ job.input_file.display_name }}</span>{% endif %}
+      </div>
+      {% if job.error %}<p class="text-error mt-3">{{ job.error }}</p>{% endif %}
+    </div>
+    <a href="{% url 'jobs:detail' job.id %}" class="btn btn-outline rounded-full btn-sm px-5">Refresh</a>
   </div>
 </section>
 {% endblock content %}

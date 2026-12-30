@@ -2,7 +2,7 @@
 {% load django_htmx %}
 
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="atelier">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,120 +21,114 @@
     <meta property="og:url" content="{{ seo_canonical }}">
     <meta name="twitter:card" content="summary">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
+
     {% tailwind_css %}
-
-    <!-- HTMX -->
     {% htmx_script %}
-
-    <!-- Optional: Font for modern SaaS feel (Inter or similar) -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
-<body class="min-h-screen flex flex-col bg-base-100 text-base-content antialiased font-sans">
-    <!-- Sticky Navbar – modern, clean, conversion-focused -->
-    <div class="navbar bg-base-100/80 backdrop-blur-md border-b border-base-300 sticky top-0 z-50 shadow-sm transition-all duration-300">
-        <div class="navbar-start">
-            <a href="{% url 'home' %}" class="btn btn-ghost text-2xl font-bold tracking-tight text-primary">
-                YourSaaS
+<body class="grain min-h-screen flex flex-col bg-base-100 text-base-content antialiased font-sans selection:bg-secondary/30">
+
+    <!-- Nav -->
+    <header class="sticky top-0 z-50 border-b hairline bg-base-100/85 backdrop-blur-md">
+        <nav class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="{% url 'home' %}" class="flex items-center gap-3 group">
+                <span class="h-7 w-7 rounded-full swatch-strip ring-1 ring-primary/20"></span>
+                <span class="ink-serif text-2xl leading-none">YourSaaS</span>
             </a>
-        </div>
 
-        <div class="navbar-center hidden lg:flex">
-            <ul class="menu menu-horizontal px-1 gap-2">
-                <li><a href="{% url 'billing:pricing' %}" class="text-base-content/80 hover:text-primary">Pricing</a></li>
-                <!-- Add more links as needed -->
-            </ul>
-        </div>
+            <div class="hidden md:flex items-center gap-1 rounded-full border hairline bg-base-200/60 p-1">
+                <a href="{% url 'billing:pricing' %}" class="px-4 py-1.5 rounded-full text-sm font-medium hover:bg-base-100 transition-colors">Pricing</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="px-4 py-1.5 rounded-full text-sm font-medium hover:bg-base-100 transition-colors">Dashboard</a>
+                {% endif %}
+            </div>
 
-        <div class="navbar-end gap-3">
-            {% if user.is_authenticated %}
+            <div class="flex items-center gap-2">
+                {% if user.is_authenticated %}
                 <div class="dropdown dropdown-end">
-                    <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
-                        <div class="w-10 rounded-full ring ring-primary ring-offset-base-100 ring-offset-2">
-                            <!-- Use real avatar or placeholder -->
-                            <img alt="User avatar" src="https://ui-avatars.com/api/?name={{ user.username|urlencode }}&background=6366f1&color=fff" />
-                        </div>
+                    <div tabindex="0" role="button" class="w-9 h-9 rounded-full overflow-hidden ring-1 ring-primary/25 cursor-pointer">
+                        <img alt="User avatar" src="https://ui-avatars.com/api/?name={{ user.username|urlencode }}&background=113e53&color=fbf5ec" />
                     </div>
-                    <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-lg bg-base-200 rounded-xl w-52">
+                    <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-xl bg-base-100 border hairline rounded-2xl w-48">
                         <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
-                        <li><a href="{% url 'account_logout' %}">Logout</a></li>
+                        <li><a href="{% url 'billing:manage' %}">My plan</a></li>
+                        <li><a href="{% url 'account_logout' %}">Log out</a></li>
                     </ul>
                 </div>
-            {% else %}
-                <a href="{% url 'account_login' %}" class="btn btn-ghost">Log in</a>
-                <a href="{% url 'billing:pricing' %}" class="btn btn-primary shadow-md hover:shadow-lg hover:shadow-primary/30 transition-all">
-                    Get Started
-                </a>
+                {% else %}
+                <a href="{% url 'account_login' %}" class="px-4 py-2 text-sm font-medium hover:text-secondary transition-colors">Log in</a>
+                <a href="{% url 'billing:pricing' %}" class="btn btn-primary btn-sm rounded-full px-5">Get started</a>
+                {% endif %}
+
+                <div class="dropdown dropdown-end md:hidden">
+                    <div tabindex="0" role="button" class="btn btn-ghost btn-sm btn-square">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M4 12h16M4 17h16" />
+                        </svg>
+                    </div>
+                    <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-xl bg-base-100 border hairline rounded-2xl w-56">
+                        <li><a href="{% url 'billing:pricing' %}">Pricing</a></li>
+                        {% if user.is_authenticated %}
+                        <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li><a href="{% url 'billing:manage' %}">My plan</a></li>
+                        <li><a href="{% url 'account_logout' %}">Log out</a></li>
+                        {% else %}
+                        <li><a href="{% url 'account_login' %}">Log in</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="flex-1 w-full">
+        <div class="max-w-6xl mx-auto px-6 pt-8">
+            {% if payment_failed %}
+            <div class="mb-8">
+                <div class="rounded-2xl border border-warning/40 bg-warning/15 px-5 py-4 text-sm">
+                    Your last payment failed. Update your billing details in
+                    <a href="{% url 'billing:manage' %}" class="link font-medium">Manage billing</a> to keep your subscription.
+                </div>
+            </div>
             {% endif %}
 
-            <!-- Mobile menu toggle -->
-            <div class="dropdown dropdown-end lg:hidden">
-                <div tabindex="0" role="button" class="btn btn-ghost btn-circle">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </div>
-                <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-4 shadow-xl bg-base-200 rounded-xl w-64">
-                    <li><a href="{% url 'billing:pricing' %}">Pricing</a></li>
-                    {% if user.is_authenticated %}
-                        <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
-                        <li><a href="{% url 'account_logout' %}">Logout</a></li>
-                    {% else %}
-                        <li><a href="{% url 'account_login' %}">Log in</a></li>
-                        <li><a href="{% url 'billing:pricing' %}" class="btn btn-primary btn-block mt-2">Get Started</a></li>
-                    {% endif %}
-                </ul>
-            </div>
-        </div>
-    </div>
-
-    {% if payment_failed %}
-    <div class="max-w-3xl mx-auto mb-6 px-6">
-        <div class="alert alert-warning shadow-lg rounded-xl">
-            <span>Your last payment failed. Update your billing details in <a href="{% url 'billing:manage' %}" class="link">Manage billing</a> to keep your subscription.</span>
-        </div>
-    </div>
-    {% endif %}
-
-    <!-- Main Content with better padding -->
-    <main class="flex-1 container mx-auto px-6 py-12 max-w-7xl">
-        <!-- Global messages with daisyUI alerts -->
-        {% if messages %}
-            <div class="max-w-3xl mx-auto mb-10 space-y-4">
+            {% if messages %}
+            <div class="mb-8 space-y-3">
                 {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }} shadow-lg rounded-xl">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>{{ message }}</span>
-                    </div>
+                <div class="rounded-2xl border hairline bg-base-200 px-5 py-3 text-sm">{{ message }}</div>
                 {% endfor %}
             </div>
-        {% endif %}
+            {% endif %}
+        </div>
 
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Modern Footer – clean & conversion-supportive -->
-    <footer class="footer footer-center p-10 bg-base-200 text-base-content border-t border-base-300">
-        <nav class="grid grid-flow-col gap-8 text-lg">
-            <a href="{% url 'home' %}" class="link link-hover hover:text-primary transition-colors">Home</a>
-            <a href="{% url 'billing:pricing' %}" class="link link-hover hover:text-primary transition-colors">Pricing</a>
-            <a href="{% url 'terms' %}" class="link link-hover hover:text-primary transition-colors">Terms</a>
-            <a href="{% url 'privacy' %}" class="link link-hover hover:text-primary transition-colors">Privacy</a>
-        </nav>
-
-        <nav>
-            <div class="grid grid-flow-col gap-6 text-3xl">
-                <a href="#" class="hover:text-primary transition-colors"><i class="fab fa-x-twitter"></i></a>
-                <a href="#" class="hover:text-primary transition-colors"><i class="fab fa-github"></i></a>
-                <!-- Add more if needed -->
+    <!-- Footer -->
+    <footer class="mt-24 bg-neutral text-neutral-content">
+        <div class="max-w-6xl mx-auto px-6 py-14">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-10">
+                <div>
+                    <div class="h-7 w-7 rounded-full swatch-strip mb-5"></div>
+                    <p class="ink-serif text-3xl leading-tight max-w-sm">
+                        Simple software,<br>thoughtfully made.
+                    </p>
+                </div>
+                <nav class="flex flex-wrap gap-x-8 gap-y-2 text-sm text-neutral-content/70">
+                    <a href="{% url 'home' %}" class="hover:text-accent transition-colors">Home</a>
+                    <a href="{% url 'billing:pricing' %}" class="hover:text-accent transition-colors">Pricing</a>
+                    <a href="{% url 'terms' %}" class="hover:text-accent transition-colors">Terms</a>
+                    <a href="{% url 'privacy' %}" class="hover:text-accent transition-colors">Privacy</a>
+                </nav>
             </div>
-        </nav>
-
-        <aside class="text-sm opacity-70 mt-4">
-            <p>© {% now "Y" %} YourSaaS — Built for indie hackers & serious builders</p>
-        </aside>
+            <div class="mt-12 pt-6 border-t border-neutral-content/15 flex flex-col sm:flex-row justify-between gap-2 text-xs text-neutral-content/50">
+                <span>© {% now "Y" %} YourSaaS</span>
+                <span>Made with care.</span>
+            </div>
+        </div>
     </footer>
 </body>
 </html>

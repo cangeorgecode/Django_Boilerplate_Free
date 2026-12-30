@@ -1,34 +1,40 @@
 {% extends 'core/base.html' %}
 
 {% block content %}
-<section class="py-12">
-  <div class="max-w-3xl mx-auto px-6">
-    <div class="flex items-center justify-between mb-8">
-      <h1 class="text-3xl font-bold">Your jobs</h1>
-      <a href="{% url 'jobs:create' %}" class="btn btn-primary">New job</a>
+<section class="relative overflow-hidden">
+  <div class="blob bg-accent/60 -top-10 right-0 h-64 w-64"></div>
+  <div class="relative max-w-4xl mx-auto px-6 py-14">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <p class="eyebrow text-secondary">Jobs</p>
+        <h1 class="ink-serif text-4xl mt-3">Your jobs</h1>
+      </div>
+      <a href="{% url 'jobs:create' %}" class="btn btn-primary rounded-full px-6">New job</a>
     </div>
     {% if jobs %}
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto rounded-[1.75rem] border hairline bg-base-200/60">
       <table class="table w-full">
-        <thead><tr><th>Job</th><th>Status</th><th>Created</th><th></th></tr></thead>
+        <thead><tr class="text-base-content/50 text-xs uppercase tracking-wider"><th>Job</th><th>Status</th><th>Created</th><th></th></tr></thead>
         <tbody>
           {% for job in jobs %}
-          <tr>
-            <td>#{{ job.id }}</td>
-            <td><span class="badge {% if job.status == 'done' %}badge-success{% elif job.status == 'failed' %}badge-error{% else %}badge-info{% endif %}">{{ job.status }}</span></td>
-            <td>{{ job.created_at|date:"M j, H:i" }}</td>
-            <td><a href="{% url 'jobs:detail' job.id %}" class="btn btn-ghost btn-sm">Open</a></td>
+          <tr class="border-t hairline">
+            <td class="font-medium">#{{ job.id }}</td>
+            <td>
+              {% if job.status == 'done' %}<span class="rounded-full bg-success/15 text-success text-xs font-semibold px-3 py-1">done</span>
+              {% elif job.status == 'failed' %}<span class="rounded-full bg-error/15 text-error text-xs font-semibold px-3 py-1">failed</span>
+              {% else %}<span class="rounded-full bg-accent text-accent-content text-xs font-semibold px-3 py-1">{{ job.status }}</span>{% endif %}
+            </td>
+            <td class="text-base-content/60">{{ job.created_at|date:"M j, H:i" }}</td>
+            <td class="text-right"><a href="{% url 'jobs:detail' job.id %}" class="btn btn-ghost btn-sm rounded-full">Open</a></td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
     {% else %}
-    <div class="card bg-base-200 shadow-xl">
-      <div class="card-body items-center text-center">
-        <p class="text-lg text-base-content/70">Nothing here yet.</p>
-        <a href="{% url 'jobs:create' %}" class="btn btn-primary mt-4">Create your first job</a>
-      </div>
+    <div class="rounded-[1.75rem] bg-primary text-primary-content p-12 text-center">
+      <p class="ink-serif text-2xl mb-6">Nothing here yet.</p>
+      <a href="{% url 'jobs:create' %}" class="btn btn-secondary rounded-full px-7">Create your first job</a>
     </div>
     {% endif %}
   </div>
