@@ -156,6 +156,50 @@
   </div>
 </section>
 
+<section id="proof" class="max-w-6xl mx-auto px-6 py-20">
+  <div class="flex items-end justify-between flex-wrap gap-4 mb-3">
+    <div>
+      <span class="sticker sticker--teal mb-4">proof, not promises</span>
+      <h2 class="ink-serif text-4xl md:text-5xl mt-2">Out in the wild.</h2>
+    </div>
+    <img src="{% static 'img/doodle-star.svg' %}" alt="" class="w-16 hidden sm:block wobble">
+  </div>
+  <p class="text-base-content/70 max-w-2xl mb-10">
+    The boilerplate was published on r/django and lives on GitHub. Both are public — go look.
+  </p>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    <a href="{{ repo_url }}" target="_blank" rel="noopener"
+       class="brutal rounded-[1.5rem] bg-primary text-primary-content p-7 block">
+      <div class="flex items-center justify-between gap-4">
+        <span class="eyebrow text-accent">github</span>
+        <span class="rounded-full bg-secondary text-secondary-content text-xs font-bold px-3 py-1">open source</span>
+      </div>
+      <p class="ink-serif text-2xl mt-5">cangeorgecode/<br>Django_Boilerplate_Free</p>
+      <p class="mt-4 flex items-baseline gap-2">
+        {% if github_stars is not None %}
+        <span class="ink-serif text-5xl text-accent">{{ github_stars }}</span>
+        <span class="text-primary-content/75">stars on GitHub</span>
+        {% else %}
+        <span class="text-primary-content/75">Star it on GitHub ↗</span>
+        {% endif %}
+      </p>
+      <p class="text-sm text-primary-content/70 mt-2">Star count fetched live from the GitHub API.</p>
+    </a>
+
+    <a href="{{ reddit_url }}" target="_blank" rel="noopener"
+       class="brutal rounded-[1.5rem] bg-accent/70 p-7 block">
+      <div class="flex items-center justify-between gap-4">
+        <span class="eyebrow text-secondary">reddit · r/django</span>
+        <span class="rounded-full bg-base-100 text-primary text-xs font-bold px-3 py-1 border-2 border-primary">original post</span>
+      </div>
+      <p class="ink-serif text-2xl mt-5">“{{ reddit_title }}”</p>
+      <p class="text-sm text-base-content/75 mt-4">The launch thread where this boilerplate was first shared with the Django community.</p>
+      <p class="mt-4 font-bold text-sm">Read the thread ↗</p>
+    </a>
+  </div>
+</section>
+
 <section id="pricing" class="max-w-6xl mx-auto px-6 py-20">
   <div class="flex items-end justify-between flex-wrap gap-4 mb-3">
     <div>

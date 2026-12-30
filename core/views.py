@@ -11,6 +11,8 @@ class HomeView(View):
     def get(self, request):
         from billing import tiers
 
+        from .social import REDDIT_TITLE, REDDIT_URL, REPO_URL, get_github_stars
+
         plan_cards = [
             {**tier, "configured": tiers.plan_configured(tier["slug"])}
             for tier in tiers.TIERS
@@ -18,7 +20,14 @@ class HomeView(View):
         return render(
             request,
             self.template_name,
-            {"plan_cards": plan_cards, "billing_configured": tiers.stripe_configured()},
+            {
+                "plan_cards": plan_cards,
+                "billing_configured": tiers.stripe_configured(),
+                "repo_url": REPO_URL,
+                "reddit_url": REDDIT_URL,
+                "reddit_title": REDDIT_TITLE,
+                "github_stars": get_github_stars(),
+            },
         )
 
 

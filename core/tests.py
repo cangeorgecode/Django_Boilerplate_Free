@@ -97,6 +97,10 @@ class CoreSettingsValidationTests(TestCase):
 class SeoTests(TestCase):
     def setUp(self):
         cache.clear()
+        from unittest.mock import patch
+        self._stars = patch("core.social.get_github_stars", return_value=119)
+        self._stars.start()
+        self.addCleanup(self._stars.stop)
         self.user = User.objects.create_user("u", email="u@example.com", password="x")
 
     def test_public_pages_have_unique_titles_and_meta(self):
@@ -164,3 +168,46 @@ class RateLimitTests(TestCase):
         self.assertEqual(client.get(url).status_code, 200)
         self.assertEqual(client.get(url).status_code, 200)
         self.assertEqual(client.get(url).status_code, 429)
+
+
+@TEST_SETTINGS
+class SocialProofTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def test_get_github_stars_fetches_and_caches(self):
+        from unittest.mock import Mock, patch
+        from core.social import get_github_stars
+
+        response = Mock()
+        response.json.return_value = {"stargazers_count": 123}
+        with patch("core.social.requests.get", return_value=response) as get:
+            self.assertEqual(get_github_stars(), 123)
+            self.assertEqual(get_github_stars(), 123)
+        self.assertEqual(get.call_count, 1)
+
+    def test_get_github_stars_failure_returns_none(self):
+        from unittest.mock import patch
+        import requests
+        from core.social import get_github_stars
+
+        with patch("core.social.requests.get", side_effect=requests.RequestException("down")):
+            self.assertIsNone(get_github_stars())
+
+    def test_home_shows_stars_repo_and_reddit(self):
+        from unittest.mock import patch
+
+        with patch("core.social.get_github_stars", return_value=119):
+            html = Client().get(reverse("home")).content.decode()
+        self.assertIn("119", html)
+        self.assertIn("stars on GitHub", html)
+        self.assertIn("github.com/cangeorgecode/Django_Boilerplate_Free", html)
+        self.assertIn("reddit.com/r/django/comments/1j9jyc4", html)
+
+    def test_home_omits_number_when_stars_unavailable(self):
+        from unittest.mock import patch
+
+        with patch("core.social.get_github_stars", return_value=None):
+            html = Client().get(reverse("home")).content.decode()
+        self.assertNotIn("stars on GitHub", html)
+        self.assertIn("Star it on GitHub", html)
