@@ -85,51 +85,54 @@
 </section>
 
 <section class="max-w-6xl mx-auto px-6 py-20">
-  <span class="sticker sticker--teal mb-4">why solo devs like it</span>
-  <h2 class="ink-serif text-4xl md:text-5xl mt-2 mb-10">Built for a one-person team.</h2>
-  <div class="grid md:grid-cols-2 gap-x-12 gap-y-8">
-    <div class="flex gap-4">
-      <span class="hand text-3xl text-secondary shrink-0">01</span>
-      <div>
-        <h3 class="ink-serif text-xl mb-1">Skip the setup weekends</h3>
-        <p class="text-base-content/75 text-sm leading-relaxed">Auth, billing webhooks, queues and uploads are done. You start on the part that is actually your product.</p>
+  <span class="sticker sticker--teal mb-4">the workflow</span>
+  <h2 class="ink-serif text-4xl md:text-5xl mt-2 mb-4">Idea to app, with an AI agent.</h2>
+  <p class="text-base-content/75 max-w-2xl mb-10">
+    DJ Boilerplate is built to be handed to an AI coding agent. The core is
+    finished and tested, and <code>AGENTS.md</code> tells the agent what not to
+    break. This flow was run end to end: a new app was added, gated by
+    <code>has_active_subscription()</code>, and all 70 core tests still passed.
+  </p>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    <div class="brutal rounded-[1.5rem] bg-base-100 p-6">
+      <span class="hand text-3xl text-secondary">1</span>
+      <h3 class="ink-serif text-xl mt-1 mb-1">Write your idea down</h3>
+      <p class="text-base-content/75 text-sm leading-relaxed">One paragraph: who it's for and what one thing it does. Keep it small enough to ship.</p>
+    </div>
+    <div class="brutal rounded-[1.5rem] bg-base-100 p-6">
+      <span class="hand text-3xl text-secondary">2</span>
+      <h3 class="ink-serif text-xl mt-1 mb-1">Clone the boilerplate</h3>
+      <p class="text-base-content/75 text-sm leading-relaxed">Clone, install, migrate, run the tests. 70 tests pass before you change anything, so you know your baseline.</p>
+    </div>
+    <div class="brutal rounded-[1.5rem] bg-base-100 p-6 md:col-span-2">
+      <span class="hand text-3xl text-secondary">3</span>
+      <h3 class="ink-serif text-xl mt-1 mb-1">Give the repo and the idea to your AI agent</h3>
+      <p class="text-base-content/75 text-sm leading-relaxed mb-4">
+        The agent reads <code>AGENTS.md</code> (commands, app layout, rules like
+        "gate paid features with <code>has_active_subscription()</code>" and
+        "scope every query to the user") and adds your product as a new Django app.
+      </p>
+      <div class="rounded-2xl bg-primary text-primary-content p-4 font-mono text-xs md:text-sm overflow-x-auto">
+<pre class="leading-relaxed">Read AGENTS.md and README.md first.
+Add a new app "recipes" for: [your idea in one paragraph].
+Keep billing, uploads, jobs, security and SEO intact.
+Gate paid features with request.user.has_active_subscription().
+Add models, views, templates and tests, then run:
+python manage.py test</pre>
       </div>
     </div>
-    <div class="flex gap-4">
-      <span class="hand text-3xl text-secondary shrink-0">02</span>
-      <div>
-        <h3 class="ink-serif text-xl mb-1">Nothing to delete first</h3>
-        <p class="text-base-content/75 text-sm leading-relaxed">No credits ledger, no second payment provider, no media pipeline. The repo is only the parts you'll use.</p>
-      </div>
-    </div>
-    <div class="flex gap-4">
-      <span class="hand text-3xl text-secondary shrink-0">03</span>
-      <div>
-        <h3 class="ink-serif text-xl mb-1">Fails loudly in production</h3>
-        <p class="text-base-content/75 text-sm leading-relaxed">Deploy with a missing env var and the app refuses to start, listing exactly what is missing. No quiet SQLite in prod.</p>
-      </div>
-    </div>
-    <div class="flex gap-4">
-      <span class="hand text-3xl text-secondary shrink-0">04</span>
-      <div>
-        <h3 class="ink-serif text-xl mb-1">Deploys the simple way</h3>
-        <p class="text-base-content/75 text-sm leading-relaxed">Gunicorn + nginx on a VPS with systemd units for web, worker and beat in the docs. No Docker required.</p>
-      </div>
-    </div>
-    <div class="flex gap-4">
-      <span class="hand text-3xl text-secondary shrink-0">05</span>
-      <div>
-        <h3 class="ink-serif text-xl mb-1">The boring parts are tested</h3>
-        <p class="text-base-content/75 text-sm leading-relaxed">Webhook replays, two-user upload scoping, job retries, rate limits. You spend your tests on your own logic.</p>
-      </div>
-    </div>
-    <div class="flex gap-4">
-      <span class="hand text-3xl text-secondary shrink-0">06</span>
-      <div>
-        <h3 class="ink-serif text-xl mb-1">Plain Django, easy to read</h3>
-        <p class="text-base-content/75 text-sm leading-relaxed">Standard apps, normal settings, small files. Delete what you don't need in one commit and nothing else breaks.</p>
-      </div>
-    </div>
+  </div>
+
+  <div class="mt-8 rounded-[1.5rem] border-2 border-primary bg-accent/40 p-6">
+    <p class="text-sm text-base-content/85 leading-relaxed">
+      <strong>Straight answer on "slapping it on later":</strong> adding your
+      product on top of the boilerplate works today and is covered by the test
+      suite. The reverse — taking existing code and dropping the boilerplate on
+      top — is a manual port: copy your models and views into new apps and keep
+      the core. There is no one-command merge, because someone else's schema is
+      never quite the same shape.
+    </p>
   </div>
 </section>
 
